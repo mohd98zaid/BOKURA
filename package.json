@@ -6,7 +6,14 @@
     "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'",
     "build": "pnpm run typecheck && pnpm -r --if-present run build",
     "typecheck:libs": "tsc --build",
-    "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck"
+    "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck",
+    "seo:validate": "node scripts/seo/validate-build.mjs",
+    "seo:links": "node scripts/seo/check-links.mjs",
+    "seo:sitemap": "node scripts/seo/validate-sitemap.mjs",
+    "seo:schema": "node scripts/seo/validate-schema.mjs",
+    "seo:performance": "node scripts/seo/check-performance.mjs",
+    "seo:test": "pnpm --filter @workspace/scripts exec tsx --tsconfig ../artifacts/bokura-landing/tsconfig.json --test ../scripts/seo/run-tests.mjs",
+    "seo:audit": "pnpm run seo:validate && pnpm run seo:links && pnpm run seo:sitemap && pnpm run seo:schema && pnpm run seo:performance && pnpm run seo:test"
   },
   "private": true,
   "devDependencies": {

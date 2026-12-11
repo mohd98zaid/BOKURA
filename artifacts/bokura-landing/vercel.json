@@ -1,17 +1,6 @@
 {
-  "redirects": [
-    {
-      "source": "/(.*)",
-      "has": [
-        {
-          "type": "host",
-          "value": "bokura.vercel.app"
-        }
-      ],
-      "destination": "https://bokura.org/$1",
-      "permanent": true
-    }
-  ],
+  "trailingSlash": true,
+  "cleanUrls": false,
   "headers": [
     {
       "source": "/(.*)",
@@ -24,7 +13,7 @@
       "headers": [
         {
           "key": "X-Robots-Tag",
-          "value": "noindex"
+          "value": "noindex, nofollow"
         }
       ]
     }

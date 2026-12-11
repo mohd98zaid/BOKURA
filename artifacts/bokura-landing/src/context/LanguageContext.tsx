@@ -1,38 +1,50 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
-import { type Lang, translations } from "@/i18n/translations";
+import { createContext, useContext, useEffect, ReactNode } from "react";
+import { useLocation } from "wouter";
+import { type Lang, type Translations, translations } from "@/i18n/translations";
+import { detectLangFromPath, getLocaleForLang } from "@/config/site";
 
 interface LanguageContextType {
   lang: Lang;
-  setLang: (lang: Lang) => void;
-  t: typeof translations.en;
+  locale: "en-AE" | "ar-AE";
+  t: Translations;
   isRTL: boolean;
 }
 
 const LanguageContext = createContext<LanguageContextType>({
   lang: "en",
-  setLang: () => {},
+  locale: "en-AE",
   t: translations.en,
   isRTL: false,
 });
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(() => {
-    const saved = localStorage.getItem("bokura-lang");
-    return (saved === "ar" || saved === "en") ? saved : "en";
-  });
-
+export function LanguageProvider({
+  children,
+  forcedLang,
+}: {
+  children: ReactNode;
+  forcedLang?: Lang;
+}) {
+  const [location] = useLocation();
+  const lang: Lang = forcedLang ?? detectLangFromPath(location || "/");
   const isRTL = lang === "ar";
+  const locale = getLocaleForLang(lang);
 
   useEffect(() => {
-    document.documentElement.lang = lang;
-    document.documentElement.dir = isRTL ? "rtl" : "ltr";
-    localStorage.setItem("bokura-lang", lang);
-  }, [lang, isRTL]);
-
-  const setLang = (newLang: Lang) => setLangState(newLang);
+    if (typeof document !== "undefined") {
+      document.documentElement.lang = locale;
+      document.documentElement.dir = isRTL ? "rtl" : "ltr";
+    }
+  }, [locale, isRTL]);
 
   return (
-    <LanguageContext.Provider value={{ lang, setLang, t: translations[lang], isRTL }}>
+    <LanguageContext.Provider
+      value={{
+        lang,
+        locale,
+        t: translations[lang],
+        isRTL,
+      }}
+    >
       {children}
     </LanguageContext.Provider>
   );

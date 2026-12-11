@@ -22,10 +22,6 @@ build = [ "pnpm", "--filter", "@workspace/bokura-landing", "run", "build" ]
 publicDir = "artifacts/bokura-landing/dist/public"
 serve = "static"
 
-[[services.production.rewrites]]
-from = "/*"
-to = "/index.html"
-
 [services.env]
 PORT = "18465"
 BASE_PATH = "/"

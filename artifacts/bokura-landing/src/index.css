@@ -1,9 +1,13 @@
-/* Build trigger: Verifying latest SEO and AEO configuration */
+/* BOKURA Design System & Bilingual RTL Typography */
 
-/* Arabic font fallback for RTL content */
-:lang(ar), [lang="ar"], html[dir="rtl"] {
+:lang(ar),
+:lang(ar-AE),
+[lang="ar"],
+[lang="ar-AE"],
+html[dir="rtl"] {
   font-family: 'Noto Sans Arabic', 'Inter', system-ui, sans-serif;
 }
+
 html[dir="rtl"] .font-display {
   font-family: 'Noto Sans Arabic', system-ui, sans-serif;
 }
@@ -68,47 +72,7 @@ html[dir="rtl"] .font-display {
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-:root {
-  --background: 240 33% 3%;
-  --foreground: 0 0% 95%;
-  --card: 240 20% 6%;
-  --card-foreground: 0 0% 95%;
-  --card-border: 195 100% 50%;
-  --border: 240 10% 15%;
-  --primary: 195 100% 50%;
-  --primary-foreground: 240 33% 3%;
-  --secondary: 43 90% 52%;
-  --secondary-foreground: 0 0% 5%;
-  --muted: 240 15% 12%;
-  --muted-foreground: 240 5% 65%;
-  --accent: 195 100% 50%;
-  --accent-foreground: 240 33% 3%;
-  --destructive: 0 84% 60%;
-  --destructive-foreground: 0 0% 98%;
-  --input: 240 10% 18%;
-  --ring: 195 100% 50%;
-  --popover: 240 20% 6%;
-  --popover-foreground: 0 0% 95%;
-  --popover-border: 240 10% 15%;
-  --sidebar: 240 20% 5%;
-  --sidebar-foreground: 0 0% 90%;
-  --sidebar-border: 240 10% 12%;
-  --sidebar-primary: 195 100% 50%;
-  --sidebar-primary-foreground: 240 33% 3%;
-  --sidebar-accent: 240 15% 10%;
-  --sidebar-accent-foreground: 0 0% 90%;
-  --sidebar-ring: 195 100% 50%;
-  --chart-1: 195 100% 50%;
-  --chart-2: 43 90% 52%;
-  --chart-3: 270 70% 60%;
-  --chart-4: 150 60% 45%;
-  --chart-5: 0 84% 60%;
-
-  --app-font-sans: 'Inter', sans-serif;
-  --app-font-display: 'Syne', sans-serif;
-  --radius: 1rem;
-}
-
+:root,
 .dark {
   --background: 240 33% 3%;
   --foreground: 0 0% 95%;
@@ -144,6 +108,10 @@ html[dir="rtl"] .font-display {
   --chart-3: 270 70% 60%;
   --chart-4: 150 60% 45%;
   --chart-5: 0 84% 60%;
+
+  --app-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --app-font-display: 'Syne', system-ui, -apple-system, sans-serif;
+  --radius: 1rem;
 }
 
 @layer base {
@@ -151,20 +119,32 @@ html[dir="rtl"] .font-display {
     @apply border-border;
   }
 
+  html {
+    background-color: #050508;
+    color-scheme: dark;
+  }
+
   body {
     @apply font-sans antialiased bg-background text-foreground selection:bg-primary/30 selection:text-primary-foreground;
     overflow-x: clip;
   }
 
-  /* Hide default cursor on pointer devices — custom cursor takes over */
-  @media (hover: hover) and (pointer: fine) {
-    *, *::before, *::after {
-      cursor: none !important;
-    }
+  :focus-visible {
+    outline: 2px solid #00d4ff;
+    outline-offset: 2px;
   }
-  
+
   h1, h2, h3, h4, h5, h6 {
     @apply font-display tracking-tight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -187,7 +167,6 @@ html[dir="rtl"] .font-display {
     100% { box-shadow: 0 8px 24px rgba(0,0,0,0.5), 0 0 14px rgba(248,113,113,0.2), inset 0 1px 0 rgba(248,113,113,0.1); }
   }
 
-  /* ── Label text flash ──────────────────────────────────────── */
   @keyframes labelFlash {
     0%   { text-shadow: none; letter-spacing: 0.1em; }
     18%  { text-shadow: 0 0 12px rgba(0,212,255,1), 0 0 30px rgba(0,212,255,0.7), 0 0 60px rgba(0,212,255,0.35); letter-spacing: 0.13em; }
@@ -200,7 +179,6 @@ html[dir="rtl"] .font-display {
     animation: labelFlash 2s cubic-bezier(0.22, 1, 0.36, 1) 0.55s 1 forwards;
   }
 
-  /* ── Navbar specific ───────────────────────────────────────── */
   @keyframes navBorderPulse {
     0%,100% {
       border-color: rgba(0,212,255,0.18);
@@ -228,11 +206,6 @@ html[dir="rtl"] .font-display {
     50%     { box-shadow: 0 0 26px rgba(212,160,23,0.75), 0 0 52px rgba(212,160,23,0.28); }
   }
 
-  @keyframes navLinkUnderlineGlow {
-    0%,100% { box-shadow: none; opacity: 0.8; }
-    50%     { box-shadow: 0 1px 8px rgba(0,212,255,0.7); opacity: 1; }
-  }
-
   .navbar-scrolled {
     animation: navBorderPulse 3.5s ease-in-out infinite;
   }
@@ -242,23 +215,22 @@ html[dir="rtl"] .font-display {
   }
 
   .liquid-glass {
-    background: rgba(10, 10, 20, 0.45);
+    background: rgba(10, 10, 20, 0.55);
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid rgba(0, 212, 255, 0.15);
+    border: 1px solid rgba(0, 212, 255, 0.16);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(0, 212, 255, 0.1);
     border-radius: 16px;
     transition: border-color 0.25s ease, background 0.25s ease;
   }
-  
+
   .liquid-glass:hover {
     border-color: rgba(0, 212, 255, 0.55);
     background: rgba(0, 212, 255, 0.06);
-    animation: glowFlash 1.4s ease-in-out infinite;
   }
 
   .liquid-glass-gold {
-    background: rgba(10, 10, 20, 0.45);
+    background: rgba(10, 10, 20, 0.55);
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
     border: 1px solid rgba(212, 160, 23, 0.18);
@@ -270,7 +242,6 @@ html[dir="rtl"] .font-display {
   .liquid-glass-gold:hover {
     border-color: rgba(212, 160, 23, 0.6);
     background: rgba(212, 160, 23, 0.06);
-    animation: glowFlashGold 1.4s ease-in-out infinite;
   }
 
   .hover-red {
@@ -280,24 +251,23 @@ html[dir="rtl"] .font-display {
   .hover-red:hover {
     border-color: rgba(248, 113, 113, 0.45) !important;
     background: rgba(248, 113, 113, 0.06);
-    animation: glowFlashRed 1.4s ease-in-out infinite;
   }
 
   .liquid-glass-static {
-    background: rgba(10, 10, 20, 0.45);
+    background: rgba(10, 10, 20, 0.55);
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid rgba(0, 212, 255, 0.15);
+    border: 1px solid rgba(0, 212, 255, 0.16);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(0, 212, 255, 0.1);
     border-radius: 16px;
   }
 
   .text-gradient-cyan {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-blue-600;
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-blue-500;
   }
-  
+
   .text-gradient-gold {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-secondary to-yellow-600;
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-secondary to-yellow-500;
   }
 
   .css-orb {
@@ -315,7 +285,6 @@ html[dir="rtl"] .font-display {
     top: -200px;
     left: -200px;
     animation-duration: 20s;
-    animation-delay: 0s;
   }
 
   .orb-2 {
@@ -338,28 +307,6 @@ html[dir="rtl"] .font-display {
     animation-delay: -10s;
   }
 
-  .orb-4 {
-    width: 300px;
-    height: 300px;
-    background: radial-gradient(circle, #f5c842 0%, transparent 70%);
-    top: 20%;
-    left: 50%;
-    animation-duration: 22s;
-    animation-delay: -3s;
-    opacity: 0.08;
-  }
-
-  .orb-5 {
-    width: 700px;
-    height: 700px;
-    background: radial-gradient(circle, #0066ff 0%, transparent 70%);
-    bottom: -200px;
-    right: -100px;
-    animation-duration: 30s;
-    animation-delay: -15s;
-    opacity: 0.07;
-  }
-
   .css-grid-lines {
     position: absolute;
     inset: 0;
@@ -376,7 +323,6 @@ html[dir="rtl"] .font-display {
     100% { transform: translateY(0px) scale(1); }
   }
 
-  /* ── Immersive Modal Effects ───────────────────────────────── */
   @keyframes meshGradientMove {
     0%   { background-position: 0% 50%; }
     50%  { background-position: 100% 50%; }
@@ -384,9 +330,9 @@ html[dir="rtl"] .font-display {
   }
 
   .mesh-gradient {
-    background: linear-gradient(-45deg, 
-      rgba(0, 212, 255, 0.05), 
-      rgba(212, 160, 23, 0.05), 
+    background: linear-gradient(-45deg,
+      rgba(0, 212, 255, 0.05),
+      rgba(212, 160, 23, 0.05),
       rgba(10, 10, 20, 0.2),
       rgba(0, 212, 255, 0.05)
     );
@@ -399,21 +345,12 @@ html[dir="rtl"] .font-display {
     inset: 0;
     background: linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.1) 0%,
-      rgba(255, 255, 255, 0.05) 25%,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.03) 25%,
       transparent 50%,
       transparent 100%
     );
     pointer-events: none;
     z-index: 1;
-  }
-
-  .noise-overlay {
-    position: absolute;
-    inset: 0;
-    opacity: 0.03;
-    pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-    z-index: 0;
   }
 }

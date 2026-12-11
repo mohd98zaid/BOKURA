@@ -1,0 +1,45 @@
+name: BOKURA SEO & Build Verification CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: TypeScript typecheck
+        run: pnpm run typecheck
+
+      - name: Production SSG build (strict SITE_URL check)
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://bokura.org' }}
+          ALLOW_PREVIEW_BUILD: ${{ vars.SITE_URL == '' && 'true' || 'false' }}
+        run: pnpm --filter @workspace/bokura-landing run build:vercel
+
+      - name: Run automated SEO validation & tests
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://bokura.org' }}
+          ALLOW_PREVIEW_BUILD: ${{ vars.SITE_URL == '' && 'true' || 'false' }}
+        run: |
+          pnpm run seo:validate
+          pnpm run seo:links
+          pnpm run seo:sitemap
+          pnpm run seo:schema
+          pnpm run seo:performance
+          pnpm run seo:test
