@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { LanguageProvider } from "@/context/LanguageContext";
@@ -23,6 +23,7 @@ import NotFound from "@/pages/not-found";
 
 function RouteEffects() {
   const [location] = useLocation();
+  const prevEnglishPathRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -34,7 +35,12 @@ function RouteEffects() {
     const route = findRouteByPath(normalized) ?? getNotFoundRoute(lang);
     const meta = buildPageMetadata(route, getSiteConfig());
     applyClientMetadata(meta);
-    window.scrollTo({ top: 0, behavior: "auto" });
+
+    const prevEnglish = prevEnglishPathRef.current;
+    prevEnglishPathRef.current = route.englishPath;
+    if (prevEnglish !== null && prevEnglish !== route.englishPath) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
   }, [location]);
 
   return null;

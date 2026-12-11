@@ -147,6 +147,52 @@ async function main() {
       }
     }
 
+    // Verify header, logo, and translate toggle keep identical positions across EN <-> AR
+    await client.send("Emulation.setDeviceMetricsOverride", {
+      width: 1280,
+      height: 820,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await client.send("Page.navigate", { url: `${baseUrl}/` });
+    await new Promise((res) => setTimeout(res, 650));
+
+    const getHeaderRects = async () => {
+      const res = await client.send("Runtime.evaluate", {
+        returnByValue: true,
+        expression: `(() => {
+          const header = document.querySelector('header')?.getBoundingClientRect();
+          const logo = document.querySelector('[data-testid="link-logo"]')?.getBoundingClientRect();
+          const langBtn = document.querySelector('[data-testid="button-lang-toggle"]')?.getBoundingClientRect();
+          return {
+            headerTop: header?.top,
+            headerHeight: header?.height,
+            logoLeft: logo?.left,
+            langBtnRight: langBtn?.right,
+            langBtnTop: langBtn?.top,
+            docDir: document.documentElement.dir,
+          };
+        })()`,
+      });
+      return res.result.value;
+    };
+
+    const enRects = await getHeaderRects();
+    assert.equal(enRects.docDir, "ltr");
+
+    await client.send("Runtime.evaluate", {
+      expression: `document.querySelector('[data-testid="button-lang-toggle"]').click()`,
+    });
+    await new Promise((res) => setTimeout(res, 400));
+
+    const arRects = await getHeaderRects();
+    assert.equal(arRects.docDir, "rtl");
+    assert.ok(Math.abs(arRects.headerTop - enRects.headerTop) <= 1, `Header top shifted: ${enRects.headerTop} -> ${arRects.headerTop}`);
+    assert.ok(Math.abs(arRects.headerHeight - enRects.headerHeight) <= 1, `Header height shifted: ${enRects.headerHeight} -> ${arRects.headerHeight}`);
+    assert.ok(Math.abs(arRects.logoLeft - enRects.logoLeft) <= 1, `Logo left shifted: ${enRects.logoLeft} -> ${arRects.logoLeft}`);
+    assert.ok(Math.abs(arRects.langBtnRight - enRects.langBtnRight) <= 1, `Translate button shifted: ${enRects.langBtnRight} -> ${arRects.langBtnRight}`);
+    assert.ok(Math.abs(arRects.langBtnTop - enRects.langBtnTop) <= 1, `Translate button vertical shifted: ${enRects.langBtnTop} -> ${arRects.langBtnTop}`);
+
     const consoleErrors = client.events
       .filter((e) => e.method === "Runtime.exceptionThrown")
       .map((e) => e.params?.exceptionDetails?.text || "Runtime exception");
