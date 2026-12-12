@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { getSiteConfig } from "@/config/site";
 import { useLanguage } from "@/context/LanguageContext";
-import { getAnalyticsConsent, setAnalyticsConsent } from "@/lib/analytics";
+import { getAnalyticsConsent, setAnalyticsConsent, ensureAnalyticsLoaded } from "@/lib/analytics";
 
 export function ConsentBanner() {
   const { lang } = useLanguage();
@@ -15,10 +15,13 @@ export function ConsentBanner() {
 
   useEffect(() => {
     if (!hasAnalyticsConfigured) return;
-    if (getAnalyticsConsent() === "unset") {
+    const current = getAnalyticsConsent();
+    if (current === "unset") {
       setVisible(true);
+    } else if (current === "granted") {
+      ensureAnalyticsLoaded(site.analytics);
     }
-  }, [hasAnalyticsConfigured]);
+  }, [hasAnalyticsConfigured, site.analytics.ga4MeasurementId, site.analytics.clarityProjectId]);
 
   if (!hasAnalyticsConfigured || !visible) return null;
 
@@ -26,13 +29,16 @@ export function ConsentBanner() {
 
   const handleChoice = (choice: "granted" | "denied") => {
     setAnalyticsConsent(choice);
+    if (choice === "granted") {
+      ensureAnalyticsLoaded(site.analytics);
+    }
     setVisible(false);
   };
 
   return (
     <aside
       aria-label={lang === "ar" ? "تفضيلات الخصوصية" : "Privacy preferences"}
-      className="fixed bottom-4 start-4 end-4 sm:end-auto sm:max-w-md z-50 rounded-2xl border border-primary/25 bg-[#07070f]/95 backdrop-blur-xl p-4 shadow-2xl"
+      className="fixed bottom-24 lg:bottom-4 start-4 end-4 sm:end-auto sm:max-w-md z-50 rounded-2xl border border-primary/25 bg-[#07070f]/95 backdrop-blur-xl p-4 shadow-2xl"
     >
       <p className="text-xs text-gray-200 leading-relaxed mb-3">
         {lang === "ar"

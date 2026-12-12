@@ -1,10 +1,8 @@
-import { useState } from "react";
 import { PageLayout } from "@/components/PageLayout";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { RelatedServices } from "@/components/seo/RelatedServices";
 import { FAQList } from "@/components/FAQ";
 import { VatCalculatorWidget } from "@/components/VatCalculatorWidget";
-import { InquireModal } from "@/components/InquireModal";
 import { useLanguage } from "@/context/LanguageContext";
 import { getResourceBySlug } from "@/content/resources";
 import { findRouteByPath } from "@/seo/routes";
@@ -13,7 +11,6 @@ import NotFound from "@/pages/not-found";
 
 export default function ResourceDetailPage({ slug }: { slug: string }) {
   const { lang } = useLanguage();
-  const [modalOpen, setModalOpen] = useState(false);
   const resource = getResourceBySlug(slug);
 
   if (!resource) {
@@ -49,25 +46,55 @@ export default function ResourceDetailPage({ slug }: { slug: string }) {
     URL.revokeObjectURL(url);
   };
 
+  const isCalculatorPage = resource.slug === "uae-vat-calculator";
+
   return (
     <PageLayout currentPath={path}>
-      <article className="pt-28 sm:pt-32 pb-16 sm:pb-24 relative z-10">
-        <div className="container mx-auto px-5 sm:px-6 lg:px-8 max-w-4xl">
+      {({ openModal }) => (
+        <article className={`${isCalculatorPage ? "pt-22 sm:pt-26" : "pt-28 sm:pt-32"} pb-16 sm:pb-24 relative z-10`}>
+        <div className={`container mx-auto px-5 sm:px-6 lg:px-8 ${isCalculatorPage ? "max-w-6xl" : "max-w-4xl"}`}>
           {route && <Breadcrumbs items={route.breadcrumbs} />}
 
-          <header className="mb-8">
-            <div className="flex flex-wrap items-center gap-3 text-xs text-secondary font-semibold uppercase tracking-wider mb-3">
-              <span>{content.categoryLabel}</span>
-              <span aria-hidden="true">•</span>
-              <span>{content.readingTime}</span>
-            </div>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-white mb-4 leading-tight">
+          <header className={isCalculatorPage ? "mb-4" : "mb-8"}>
+            {!isCalculatorPage && (
+              <div className="flex flex-wrap items-center gap-3 text-xs text-secondary font-medium mb-3">
+                <span>{content.categoryLabel}</span>
+                <span aria-hidden="true">/</span>
+                <span>{content.readingTime}</span>
+              </div>
+            )}
+            <h1 className={`${isCalculatorPage ? "text-2xl sm:text-3xl mb-1.5" : "text-3xl sm:text-4xl md:text-5xl mb-4"} font-display font-semibold text-white leading-tight`}>
               {content.title}
             </h1>
-            <p className="text-base sm:text-lg text-gray-300 leading-relaxed mb-5">
+            <p className={`${isCalculatorPage ? "text-xs sm:text-sm mb-3" : "text-base sm:text-lg mb-5"} text-slate-300 leading-relaxed`}>
               {content.shortSummary}
             </p>
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-gray-400 border-y border-white/10 py-3">
+            {!isCalculatorPage && (
+              <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-gray-400 border-y border-white/10 py-3">
+                <span>
+                  <strong className="text-gray-200">{lang === "ar" ? "إعداد:" : "Author:"}</strong>{" "}
+                  {content.authorName}
+                </span>
+                <span>
+                  <strong className="text-gray-200">{lang === "ar" ? "مراجعة:" : "Reviewed by:"}</strong>{" "}
+                  {content.reviewerName}
+                </span>
+                <span>
+                  <strong className="text-gray-200">{lang === "ar" ? "تاريخ النشر:" : "Published:"}</strong>{" "}
+                  <time dateTime={resource.publishedAt}>{resource.publishedAt}</time>
+                </span>
+                <span>
+                  <strong className="text-gray-200">{lang === "ar" ? "آخر مراجعة:" : "Updated:"}</strong>{" "}
+                  <time dateTime={resource.updatedAt}>{resource.updatedAt}</time>
+                </span>
+              </div>
+            )}
+          </header>
+
+          {isCalculatorPage && <VatCalculatorWidget />}
+
+          {isCalculatorPage && (
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-gray-400 border-y border-white/10 py-3 mb-6">
               <span>
                 <strong className="text-gray-200">{lang === "ar" ? "إعداد:" : "Author:"}</strong>{" "}
                 {content.authorName}
@@ -85,7 +112,7 @@ export default function ResourceDetailPage({ slug }: { slug: string }) {
                 <time dateTime={resource.updatedAt}>{resource.updatedAt}</time>
               </span>
             </div>
-          </header>
+          )}
 
           {/* Direct AEO Answer Box */}
           <section className="liquid-glass-static p-6 rounded-2xl border border-primary/30 mb-8">
@@ -96,8 +123,6 @@ export default function ResourceDetailPage({ slug }: { slug: string }) {
               {content.directAnswer}
             </p>
           </section>
-
-          {resource.slug === "uae-vat-calculator" && <VatCalculatorWidget />}
 
           <div className="space-y-8 mb-10">
             {content.sections.map((sec, idx) => (
@@ -232,7 +257,7 @@ export default function ResourceDetailPage({ slug }: { slug: string }) {
             </p>
             <button
               type="button"
-              onClick={() => setModalOpen(true)}
+              onClick={openModal}
               className="bg-primary text-black px-6 py-3 rounded-full text-sm font-semibold"
             >
               {lang === "ar" ? "اطلب استشارة" : "Request a Consultation"}
@@ -242,8 +267,7 @@ export default function ResourceDetailPage({ slug }: { slug: string }) {
           <RelatedServices slugs={resource.relatedServiceSlugs} />
         </div>
       </article>
-
-      <InquireModal open={modalOpen} onOpenChange={setModalOpen} sourcePath={path} />
+      )}
     </PageLayout>
   );
 }

@@ -360,9 +360,10 @@ export function InquiryForm({
               )}
               {business.contact.phone && (
                 <a
-                  href={`tel:${business.contact.phone}`}
+                  href={`tel:${business.contact.phone.replace(/\s+/g, "")}`}
+                  dir="ltr"
                   onClick={() => trackAnalyticsEvent("phone_click", { lang, page_path: sourcePath })}
-                  className="underline text-primary"
+                  className="underline text-primary inline-block tabular-nums"
                 >
                   {business.contact.phone}
                 </a>

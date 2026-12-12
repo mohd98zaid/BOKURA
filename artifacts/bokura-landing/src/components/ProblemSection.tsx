@@ -1,42 +1,38 @@
+import { AlertCircle } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
 export function ProblemSection() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const isAr = lang === "ar";
 
   return (
     <section className="py-16 sm:py-24 relative z-10 overflow-hidden">
-      <div className="container mx-auto px-5 sm:px-6 lg:px-8">
-        <div className="liquid-glass-static border border-red-500/25 p-6 sm:p-10 md:p-12 relative overflow-hidden rounded-2xl">
-          <div className="absolute inset-0 bg-gradient-to-br from-red-500/5 via-transparent to-transparent pointer-events-none" />
-
-          <div className="flex flex-col lg:flex-row items-start lg:items-center gap-8 lg:gap-14 relative z-10">
-            <div className="lg:w-1/2">
-              <span className="inline-block text-xs sm:text-sm font-semibold text-red-400 uppercase tracking-widest mb-3">
-                {t.problem.label}
-              </span>
-              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-display font-bold text-white mb-4 sm:mb-6 leading-tight">
-                {t.problem.title1}{" "}
-                <span className="text-red-400">{t.problem.titleRed}</span>{" "}
-                {t.problem.title2}
+      <div className="container mx-auto px-5 sm:px-6 lg:px-8 max-w-7xl">
+        <div className="surface-ledger rounded-2xl p-6 sm:p-10 lg:p-12 border-s-2 border-s-secondary/70">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <div className="lg:col-span-5">
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-display font-semibold text-[#F3F6FB] mb-4 leading-[1.15] tracking-[-0.02em]">
+                {t.problem.title1} {t.problem.titleRed} {t.problem.title2}
               </h2>
-              <p className="text-gray-300 text-sm sm:text-base lg:text-lg leading-relaxed">
+              <p className="text-slate-300 text-sm sm:text-base leading-relaxed max-w-[48ch] mb-5">
                 {t.problem.subtitle}
+              </p>
+              <p className="text-xs sm:text-sm text-secondary font-medium">
+                {isAr
+                  ? "ضبط السجلات الشهرية يمنع أخطاء المطابقة ويُبقي ملفات الضرائب جاهزة للمراجعة."
+                  : "Consistent monthly reconciliations protect VAT filings, Corporate Tax schedules, and cash flow clarity."}
               </p>
             </div>
 
-            <div className="lg:w-1/2 w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5 sm:gap-3">
+            <div className="lg:col-span-7 divide-y divide-white/[0.08] border border-white/[0.08] rounded-xl bg-[#070B15]/75">
               {t.problem.items.map((problem, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center gap-3 bg-black/50 p-3.5 sm:p-4 rounded-xl border border-red-500/15 hover-red"
+                  className="flex items-center gap-3.5 px-4 sm:px-5 py-3.5 sm:py-4"
                   data-testid={`item-problem-${idx}`}
                 >
-                  <div className="w-7 h-7 rounded-full bg-red-500/20 flex items-center justify-center border border-red-500/30 text-red-400 shrink-0">
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </div>
-                  <span className="text-gray-200 font-medium text-sm sm:text-base">{problem}</span>
+                  <AlertCircle className="w-4 h-4 text-secondary shrink-0" aria-hidden="true" />
+                  <span className="text-slate-200 font-medium text-sm sm:text-base">{problem}</span>
                 </div>
               ))}
             </div>

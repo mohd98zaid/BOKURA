@@ -29,7 +29,7 @@ export function InquireModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="liquid-glass-static border-primary/30 sm:max-w-[600px] p-0 overflow-hidden bg-[#07070d]">
+      <DialogContent className="liquid-glass-static border-white/[0.12] sm:max-w-[600px] p-0 overflow-hidden bg-[#0B111E]">
         <div className="absolute inset-0 mesh-gradient opacity-40 z-0" />
         <div className="relative z-10 p-5 sm:p-7">
           <DialogHeader className="mb-4">

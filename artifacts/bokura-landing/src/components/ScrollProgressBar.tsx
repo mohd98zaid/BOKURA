@@ -34,8 +34,7 @@ export function ScrollProgressBar() {
       style={{
         transform: `scaleX(${progress})`,
         height: "2px",
-        background: "linear-gradient(90deg, #00d4ff 0%, #00f0ff 50%, #d4a017 100%)",
-        boxShadow: "0 0 8px rgba(0,212,255,0.7)",
+        background: "linear-gradient(90deg, #38BDF8 0%, #D4A853 100%)",
       }}
     />
   );

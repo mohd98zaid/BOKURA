@@ -494,76 +494,114 @@ export const ALL_RESOURCES: ResourceDefinition[] = [
     relatedServiceSlugs: ["vat-filing-compliance", "accounting-bookkeeping"],
     content: {
       en: {
-        title: "UAE VAT Calculator (5% Standard, Exclusive & Inclusive)",
+        title: "UAE VAT & Tax Threshold Calculator (Standard 5%, Exempt & 375k Rules)",
         shortSummary:
-          "Calculate 5% UAE VAT from net prices or extract VAT from VAT-inclusive amounts—with transparent formulas, assumptions, and FTA context.",
-        metaTitle: "UAE VAT Calculator (5% Inclusive & Exclusive) | BOKURA",
+          "Calculate 5% standard VAT, 0% zero-rated, Exempt, Out-of-Scope, Reverse Charge (RCM), fixed pre-tax discounts, and UAE 375k VAT & Corporate Tax thresholds.",
+        metaTitle: "UAE VAT & Exempt Supply Calculator (FTA Rules & 375k Thresholds) | BOKURA",
         metaDescription:
-          "Free UAE 5% VAT calculator to add VAT to net amounts or extract VAT from inclusive retail totals. Includes formulas, rounding notes, and FTA context.",
+          "Calculate UAE 5% VAT, Exempt, Zero-Rated, Out-of-Scope, Reverse Charge (RCM), fixed discounts, AED 187.5k/375k registration thresholds, and 0%/9% Corporate Tax.",
         categoryLabel: "Interactive Tool",
-        readingTime: "Interactive utility",
+        readingTime: "Interactive workbench",
         authorName: "BOKURA Accounting Editorial Team",
         reviewerName: "BOKURA Tax Compliance Review",
-        directAnswerQuestion: "How do you calculate 5% VAT in the UAE?",
+        directAnswerQuestion: "How do UAE VAT treatments and threshold limits apply?",
         directAnswer:
-          "To add 5% UAE VAT to a VAT-exclusive price, multiply the net amount by 0.05 (or by 1.05 for the gross total). To extract 5% VAT from a VAT-inclusive price, divide the gross amount by 21 (or multiply by 5/105) to find the VAT portion and divide by 1.05 for the net amount.",
+          "Standard-rated supplies carry 5% VAT (computed after fixed pre-tax discounts). Zero-rated supplies carry 0% VAT with recoverable input VAT, whereas Exempt and Out-of-Scope supplies charge 0% VAT and block input tax recovery. Under UAE VAT rules, voluntary registration starts at AED 187,500 and mandatory registration at AED 375,000; separately, Corporate Tax charges 0% on profits up to AED 375,000 and 9% only on taxable profits above AED 375,000.",
         sections: [
           {
-            heading: "How the UAE VAT Formula Works",
+            heading: "UAE VAT Categories & Input Tax Recovery",
             paragraphs: [
-              "Most retail prices in the UAE are displayed VAT-inclusive, while B2B quotations are often stated VAT-exclusive. Using the exact divisor (1.05 and 21) prevents under- or over-stating output VAT.",
+              "Choosing the right tax code affects both invoicing format and whether your company can reclaim VAT paid on business expenses.",
+            ],
+            table: {
+              headers: ["Treatment", "Rate", "Input VAT Recovery", "FTA Registration Count"],
+              rows: [
+                ["Standard Rate", "5%", "Recoverable", "Counts toward 187.5k / 375k"],
+                ["Zero-Rated", "0%", "Recoverable", "Counts toward 187.5k / 375k"],
+                ["Exempt Supply", "No VAT", "Not Recoverable", "Excluded from threshold"],
+                ["Reverse Charge (RCM)", "5% Self-Accounted", "Recoverable (if taxable)", "Full Tax Invoice required (Art. 59)"],
+                ["Out of Scope", "No UAE VAT", "N/A", "Excluded from threshold"],
+              ],
+            },
+          },
+          {
+            heading: "Fixed Thresholds & After-Limit Tax Rules",
+            paragraphs: [
+              "Once registered for VAT, 5% applies from the first dirham on standard-rated supplies—there is no invoice-level tax-free allowance, though Simplified Tax Invoices are generally permitted up to AED 10,000 except under Reverse Charge (Article 59(5)). By contrast, UAE Corporate Tax charges 0% on the first AED 375,000 of taxable profit and 9% only on profits exceeding AED 375,000.",
             ],
           },
         ],
         faqs: [
           {
-            q: "Why do you divide a VAT-inclusive price by 21 instead of taking 5%?",
-            a: "Because a VAT-inclusive price equals 105% of the net amount. Taking 5% of the inclusive total overstates VAT; 5 / 105 simplifies exactly to 1 / 21.",
+            q: "What is the difference between Zero-Rated (0%) and Exempt VAT in the UAE?",
+            a: "Both charge 0 AED to the customer on the sales invoice, but Zero-Rated supplies (such as exports outside the GCC) count toward VAT registration thresholds and allow your business to recover Input VAT on related expenses, whereas Exempt supplies (such as residential leases or bare land) bar input VAT recovery.",
           },
           {
-            q: "Does this calculator determine whether a supply is zero-rated or exempt?",
-            a: "No. This tool computes arithmetic for standard 5% or 0% supplies based on your input. Determining whether a supply qualifies as zero-rated or exempt requires reviewing UAE VAT Decree-Law No. 8 of 2017.",
+            q: "Does UAE tax only apply after AED 375,000?",
+            a: "For Corporate Tax, yes: resident businesses pay 0% on the first AED 375,000 of taxable profit and 9% only on taxable profit above AED 375,000 (or 0% if electing Small Business Relief under AED 3M revenue). For VAT, AED 375,000 is the mandatory turnover threshold to register—once VAT-registered, 5% applies to every taxable dirham.",
           },
         ],
         regulatoryRefs: [
           { label: "FTA — UAE VAT Legislation & Rates", url: "https://tax.gov.ae/en/taxes/Vat.aspx" },
+          { label: "Ministry of Finance — Corporate Tax", url: "https://mof.gov.ae/corporate-tax/" },
         ],
         disclaimer:
-          "Arithmetic estimation tool for standard UAE VAT math only. It does not constitute personalized tax advice or determine taxability.",
+          "Estimation workbench based on published FTA VAT and MoF Corporate Tax thresholds. Consult an advisor to confirm tax classification, QFZP qualification, or partial exemption apportionment for your specific transactions.",
       },
       ar: {
-        title: "حاسبة ضريبة القيمة المضافة في الإمارات (5% شامل أو غير شامل)",
+        title: "حاسبة ضريبة القيمة المضافة والإعفاءات وحدود الـ 375 ألف في الإمارات",
         shortSummary:
-          "احسب ضريبة القيمة المضافة بنسبة 5% من المبلغ الصافي أو استخرج الضريبة من السعر الشامل للضريبة مع شرح المعادلات.",
-        metaTitle: "حاسبة ضريبة القيمة المضافة في الإمارات (5%) | بوكورا",
+          "احسب النسبة الأساسية 5%، الصفرية 0%، التوريدات المعفاة، خارج النطاق، الاحتساب العكسي RCM، الخصومات الثابتة، وحدود تسجيل ضريبة القيمة المضافة وضريبة الشركات.",
+        metaTitle: "حاسبة ضريبة القيمة المضافة والمعفى وضريبة الشركات | بوكورا",
         metaDescription:
-          "حاسبة ضريبة القيمة المضافة في الإمارات لإضافة 5% أو استخراج الضريبة من المبالغ الشاملة للضريبة مع المعادلات والافتراضات.",
+          "حاسبة متكاملة لضريبة 5% والإعفاءات والاحتساب العكسي والخصومات الثابتة وحدود التسجيل 187.5 و375 ألف د.إ وشريحة ضريبة الشركات 0% و9% في الإمارات.",
         categoryLabel: "أداة تفاعلية",
-        readingTime: "أداة حسابية",
+        readingTime: "منصة حسابية",
         authorName: "فريق التحرير المحاسبي — بوكورا",
         reviewerName: "مراجعة الامتثال الضريبي — بوكورا",
-        directAnswerQuestion: "كيف تُحسب ضريبة القيمة المضافة بنسبة 5% في الإمارات؟",
+        directAnswerQuestion: "كيف تُطبق الإعفاءات والحدود الضريبية في الإمارات؟",
         directAnswer:
-          "لإضافة ضريبة 5% إلى سعر غير شامل للضريبة، اضرب المبلغ الصافي في 0.05 (أو في 1.05 للحصول على الإجمالي). ولاستخراج الضريبة من سعر شامل للضريبة، اقسم المبلغ الإجمالي على 21 لاستخراج قيمة الضريبة واقسم على 1.05 لاستخراج المبلغ الصافي.",
+          "تُحتسب ضريبة 5% على التوريدات الخاضعة بعد طرح الخصم الثابت قبل الضريبة. التوريدات الصفرية (0%) تُمكنك من استرداد ضريبة المدخلات، بينما التوريدات المعفاة وخارج النطاق لا تُفرض عليها ضريبة ولا يُسترد فيها رصيد المدخلات للمعفى. يبدأ التسجيل الاختياري لضريبة القيمة المضافة عند 187,500 د.إ والإلزامي فوق 375,000 د.إ، بينما تُطبق ضريبة الشركات بنسبة 0% حتى 375,000 د.إ و9% على ما زاد عن ذلك.",
         sections: [
           {
-            heading: "كيف تعمل معادلة ضريبة القيمة المضافة؟",
+            heading: "الفرق بين الخاضع 5% والصفري 0% والمعفى والاحتساب العكسي",
             paragraphs: [
-              "تُعرض معظم أسعار التجزئة في الإمارات شاملة للضريبة بينما تصدر عروض أسعار الشركات غالباً غير شاملة للضريبة، ويضمن استخدام القسمة على 1.05 و21 دقة الإقرار الضريبي.",
+              "تصنيف التوريد يحدد إمكانية استرداد ضريبة المدخلات على مصروفات شركتك وطريقة إصدار الفاتورة الضريبية وفق نظام الهيئة الاتحادية للضرائب.",
+            ],
+            table: {
+              headers: ["التصنيف الضريبي", "النسبة", "استرداد المدخلات", "الاحتساب في حد التسجيل"],
+              rows: [
+                ["النسبة الأساسية", "5%", "قابل للاسترداد", "يدخل في حد 187.5 / 375 ألف"],
+                ["نسبة الصفر", "0%", "قابل للاسترداد", "يدخل في حد 187.5 / 375 ألف"],
+                ["توريد معفى", "لا ضريبة", "غير قابل للاسترداد", "يُستبعد من حد التسجيل"],
+                ["الاحتساب العكسي (RCM)", "5% بالإقرار", "قابل للاسترداد للمسجل", "فاتورة ضريبية كاملة إلزامية"],
+                ["خارج النطاق", "لا ضريبة", "غير خاضع للنظام", "يُستبعد من حد التسجيل"],
+              ],
+            },
+          },
+          {
+            heading: "الحدود المالية وتطبيق الضريبة بعد حد الـ 375,000 درهم",
+            paragraphs: [
+              "بمجرد التسجيل في ضريبة القيمة المضافة، تسري نسبة 5% من أول درهم دون حد إعفاء للفاتورة الواحدة، مع جواز الفاتورة الضريبية المبسطة حتى 10,000 د.إ باستثناء الاحتساب العكسي. أما في ضريبة الشركات، فتُفرض نسبة 0% على أول 375,000 د.إ من صافي الربح الخاضع للضريبة، ونسبة 9% فقط على الأرباح التي تتجاوز 375,000 د.إ.",
             ],
           },
         ],
         faqs: [
           {
-            q: "لماذا نقسم السعر الشامل للضريبة على 21 بدلاً من ضربه في 5%؟",
-            a: "لأن السعر الشامل للضريبة يمثل 105% من السعر الصافي؛ لذا فإن نسبة الضريبة منه هي 5 / 105 أي 1 / 21.",
+            q: "ما الفرق بين التوريد المعفى والتوريد الخاضع لنسبة الصفر؟",
+            a: "كلاهما لا يُحمّل العميل ضريبة على الفاتورة، لكن التوريد الخاضع لنسبة الصفر يسمح للشركة باسترداد ضريبة المدخلات على مشترياتها ويدخل في حد التسجيل، بينما التوريد المعفى يمنع استرداد ضريبة المدخلات.",
+          },
+          {
+            q: "هل تُطبق الضريبة فقط بعد تجاوز 375,000 درهم؟",
+            a: "في ضريبة الشركات نعم: تُعفى أول 375,000 د.إ من صافي الربح (0%) وتُفرض 9% على ما يتجاوزها فقط (مع خيار إعفاء الأعمال الصغيرة إذا لم تتجاوز الإيرادات 3 ملايين درهم). أما في ضريبة القيمة المضافة فمبلغ 375,000 د.إ هو حد المبيعات السنوية الموجب للتسجيل، وبعد التسجيل تُفرض 5% على جميع التوريدات الخاضعة.",
           },
         ],
         regulatoryRefs: [
           { label: "الهيئة الاتحادية للضرائب — ضريبة القيمة المضافة", url: "https://tax.gov.ae/ar/taxes/Vat.aspx" },
+          { label: "وزارة المالية — ضريبة الشركات", url: "https://mof.gov.ae/ar/corporate-tax/" },
         ],
         disclaimer:
-          "أداة حسابية تقديرية للعمليات الحسابية القياسية لضريبة 5% ولا تُعد استشارة ضريبية مخصصة أو تحديداً للتصنيف الضريبي للتوريدات.",
+          "أداة تقديرية مبنية على الحدود والقواعد المنشورة للهيئة الاتحادية للضرائب ووزارة المالية، ولا تغني عن المراجعة المحاسبية المتخصصة لتصنيف المعاملات وتطبيق الإعفاءات.",
       },
     },
   },

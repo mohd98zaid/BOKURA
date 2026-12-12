@@ -20,8 +20,6 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes("node_modules/three")) return "three";
-          if (id.includes("node_modules/framer-motion")) return "framer";
           if (id.includes("node_modules/lenis")) return "lenis";
           if (id.includes("node_modules/react") || id.includes("node_modules/react-dom")) {
             return "react-vendor";

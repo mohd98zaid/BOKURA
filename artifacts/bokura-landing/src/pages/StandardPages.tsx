@@ -24,13 +24,10 @@ export function AboutPage() {
           {route && <Breadcrumbs items={route.breadcrumbs} />}
 
           <header className="mb-10">
-            <span className="inline-block text-xs font-semibold uppercase tracking-widest text-primary mb-3">
-              {lang === "ar" ? "ملف الشركة ومعايير الثقة" : "Company Profile & Trust Standards"}
-            </span>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-white mb-4">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold text-white mb-4">
               {copy.h1}
             </h1>
-            <p className="text-base sm:text-lg text-gray-300 leading-relaxed">{copy.subtitle}</p>
+            <p className="text-base sm:text-lg text-slate-300 leading-relaxed">{copy.subtitle}</p>
           </header>
 
           <section className="liquid-glass-static p-6 sm:p-8 rounded-2xl mb-8 space-y-4">
@@ -122,13 +119,10 @@ export function ContactPage() {
           {route && <Breadcrumbs items={route.breadcrumbs} />}
 
           <header className="mb-10 max-w-3xl">
-            <span className="inline-block text-xs font-semibold uppercase tracking-widest text-primary mb-3">
-              {lang === "ar" ? "احجز استشارة محاسبية" : "Schedule a Consultation"}
-            </span>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-white mb-4">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold text-white mb-4">
               {copy.h1}
             </h1>
-            <p className="text-base sm:text-lg text-gray-300 leading-relaxed">{copy.subtitle}</p>
+            <p className="text-base sm:text-lg text-slate-300 leading-relaxed">{copy.subtitle}</p>
           </header>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -160,8 +154,8 @@ export function ContactPage() {
                       {business.contact.streetAddress
                         ? `${business.contact.streetAddress}, ${business.location.district}, ${business.location.city}, ${business.location.country}`
                         : lang === "ar"
-                          ? "ديرة، دبي، الإمارات العربية المتحدة (مواعيد حضورية بالتنسيق المسبق)"
-                          : "Deira, Dubai, United Arab Emirates (in-person appointments by booking)"}
+                          ? "ديرة، دبي، الإمارات العربية المتحدة"
+                          : "Deira, Dubai, UAE"}
                     </dd>
                   </div>
                   <div>
@@ -199,9 +193,10 @@ export function ContactPage() {
                       <dt className="text-xs text-gray-400">{lang === "ar" ? "الهاتف" : "Telephone"}</dt>
                       <dd>
                         <a
-                          href={`tel:${business.contact.phone}`}
+                          href={`tel:${business.contact.phone.replace(/\s+/g, "")}`}
+                          dir="ltr"
                           onClick={() => trackAnalyticsEvent("phone_click", { lang, page_path: path })}
-                          className="text-primary hover:underline"
+                          className="text-primary hover:underline inline-block tabular-nums"
                         >
                           {business.contact.phone}
                         </a>
@@ -223,7 +218,7 @@ export function ContactPage() {
 
                 <div className="pt-2 flex flex-wrap gap-3">
                   <Link href={`${prefix}/locations/deira/`} className="text-xs font-semibold text-primary hover:underline">
-                    {lang === "ar" ? "تفاصيل التغطية في ديرة والإمارات ←" : "View Deira & UAE coverage →"}
+                    {lang === "ar" ? "تفاصيل التغطية في ديرة والإمارات" : "View Deira & UAE coverage"}
                   </Link>
                   {business.contact.googleMapsUrl && (
                     <a

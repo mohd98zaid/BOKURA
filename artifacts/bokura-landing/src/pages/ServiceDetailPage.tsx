@@ -1,11 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Link } from "wouter";
 import { PageLayout } from "@/components/PageLayout";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { RelatedServices } from "@/components/seo/RelatedServices";
 import { RelatedResources } from "@/components/seo/RelatedResources";
 import { FAQList } from "@/components/FAQ";
-import { InquireModal } from "@/components/InquireModal";
 import { useLanguage } from "@/context/LanguageContext";
 import { getServiceBySlug } from "@/content/services";
 import { findRouteByPath } from "@/seo/routes";
@@ -14,7 +13,6 @@ import NotFound from "@/pages/not-found";
 
 export default function ServiceDetailPage({ slug }: { slug: string }) {
   const { lang } = useLanguage();
-  const [modalOpen, setModalOpen] = useState(false);
   const service = getServiceBySlug(slug);
 
   const prefix = lang === "ar" ? "/ar" : "";
@@ -39,18 +37,16 @@ export default function ServiceDetailPage({ slug }: { slug: string }) {
 
   return (
     <PageLayout currentPath={path}>
-      <article className="pt-28 sm:pt-32 pb-16 sm:pb-24 relative z-10">
+      {({ openModal }) => (
+        <article className="pt-28 sm:pt-32 pb-16 sm:pb-24 relative z-10">
         <div className="container mx-auto px-5 sm:px-6 lg:px-8 max-w-5xl">
           {route && <Breadcrumbs items={route.breadcrumbs} />}
 
           <header className="mb-10">
-            <span className="inline-block text-xs font-semibold uppercase tracking-widest text-primary mb-3">
-              {lang === "ar" ? "خدمات بوكورا — دبي والإمارات" : "BOKURA Services — Dubai & UAE"}
-            </span>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-white mb-5 leading-tight">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold text-white mb-5 leading-tight">
               {content.h1}
             </h1>
-            <p className="text-base sm:text-lg text-gray-300 leading-relaxed max-w-3xl">
+            <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-3xl">
               {content.overview}
             </p>
           </header>
@@ -69,7 +65,7 @@ export default function ServiceDetailPage({ slug }: { slug: string }) {
             <div className="mt-5 flex flex-wrap gap-3">
               <button
                 type="button"
-                onClick={() => setModalOpen(true)}
+                onClick={openModal}
                 className="bg-primary text-black font-semibold px-6 py-3 rounded-full text-sm hover:bg-primary/90 transition-colors"
               >
                 {lang === "ar" ? "اطلب استشارة لهذه الخدمة" : "Request a Consultation"}
@@ -262,8 +258,7 @@ export default function ServiceDetailPage({ slug }: { slug: string }) {
           <RelatedResources slugs={service.relatedResources} />
         </div>
       </article>
-
-      <InquireModal open={modalOpen} onOpenChange={setModalOpen} sourcePath={path} />
+      )}
     </PageLayout>
   );
 }

@@ -1,8 +1,6 @@
-import { useState } from "react";
 import { Link } from "wouter";
 import { PageLayout } from "@/components/PageLayout";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
-import { InquireModal } from "@/components/InquireModal";
 import { useLanguage } from "@/context/LanguageContext";
 import { corePagesCopy } from "@/content/pages";
 import { PUBLISHED_SERVICES } from "@/content/services";
@@ -12,7 +10,6 @@ import { findRouteByPath } from "@/seo/routes";
 
 export function ServicesHubPage() {
   const { lang } = useLanguage();
-  const [modalOpen, setModalOpen] = useState(false);
   const prefix = lang === "ar" ? "/ar" : "";
   const path = `${prefix}/services/`;
   const copy = corePagesCopy.servicesHub[lang];
@@ -20,22 +17,23 @@ export function ServicesHubPage() {
 
   return (
     <PageLayout currentPath={path}>
-      <div className="pt-28 sm:pt-32 pb-16 sm:pb-24 relative z-10">
-        <div className="container mx-auto px-5 sm:px-6 lg:px-8 max-w-6xl">
-          {route && <Breadcrumbs items={route.breadcrumbs} />}
-          <header className="mb-12 max-w-3xl">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-white mb-4">
-              {copy.h1}
-            </h1>
-            <p className="text-base sm:text-lg text-gray-300 leading-relaxed mb-6">{copy.subtitle}</p>
-            <button
-              type="button"
-              onClick={() => setModalOpen(true)}
-              className="bg-primary text-black px-6 py-3 rounded-full text-sm font-semibold"
-            >
-              {lang === "ar" ? "اطلب عرض سعر محاسبي" : "Request a Consultation"}
-            </button>
-          </header>
+      {({ openModal }) => (
+        <div className="pt-28 sm:pt-32 pb-16 sm:pb-24 relative z-10">
+          <div className="container mx-auto px-5 sm:px-6 lg:px-8 max-w-6xl">
+            {route && <Breadcrumbs items={route.breadcrumbs} />}
+            <header className="mb-12 max-w-3xl">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-white mb-4">
+                {copy.h1}
+              </h1>
+              <p className="text-base sm:text-lg text-gray-300 leading-relaxed mb-6">{copy.subtitle}</p>
+              <button
+                type="button"
+                onClick={openModal}
+                className="bg-primary text-black px-6 py-3 rounded-full text-sm font-semibold"
+              >
+                {lang === "ar" ? "اطلب عرض سعر محاسبي" : "Request a Consultation"}
+              </button>
+            </header>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {PUBLISHED_SERVICES.map((svc) => {
@@ -62,8 +60,8 @@ export function ServicesHubPage() {
             })}
           </div>
         </div>
-      </div>
-      <InquireModal open={modalOpen} onOpenChange={setModalOpen} sourcePath={path} />
+        </div>
+      )}
     </PageLayout>
   );
 }

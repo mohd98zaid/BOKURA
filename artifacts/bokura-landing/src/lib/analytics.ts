@@ -46,8 +46,57 @@ export function setAnalyticsConsent(choice: "granted" | "denied"): void {
 
 declare global {
   interface Window {
-    dataLayer?: Array<Record<string, unknown>>;
+    dataLayer?: unknown[];
     gtag?: (...args: unknown[]) => void;
+    clarity?: (...args: unknown[]) => void;
+  }
+}
+
+let analyticsLoaded = false;
+
+/**
+ * Dynamically injects configured GA4 and/or Microsoft Clarity scripts only after
+ * explicit visitor consent has been granted. Idempotent across route transitions.
+ */
+export function ensureAnalyticsLoaded(config: {
+  ga4MeasurementId?: string;
+  clarityProjectId?: string;
+}): void {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  if (analyticsLoaded || getAnalyticsConsent() !== "granted") return;
+
+  const { ga4MeasurementId, clarityProjectId } = config;
+  if (!ga4MeasurementId && !clarityProjectId) return;
+
+  analyticsLoaded = true;
+
+  if (ga4MeasurementId && /^G-[A-Z0-9]+$/i.test(ga4MeasurementId)) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function gtag(...args: unknown[]) {
+      window.dataLayer?.push(args);
+    };
+    window.gtag("js", new Date());
+    window.gtag("config", ga4MeasurementId, { anonymize_ip: true });
+
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4MeasurementId)}`;
+    document.head.appendChild(script);
+  }
+
+  if (clarityProjectId && /^[a-z0-9]+$/i.test(clarityProjectId)) {
+    const queue = (...args: unknown[]) => {
+      const target = window.clarity as (((...a: unknown[]) => void) & { q?: unknown[] }) | undefined;
+      if (target) {
+        target.q = target.q || [];
+        target.q.push(args);
+      }
+    };
+    window.clarity = window.clarity || queue;
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = `https://www.clarity.ms/tag/${encodeURIComponent(clarityProjectId)}`;
+    document.head.appendChild(script);
   }
 }
 

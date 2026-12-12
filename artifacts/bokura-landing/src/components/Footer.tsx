@@ -12,8 +12,8 @@ export function Footer() {
   const featuredServices = PUBLISHED_SERVICES.slice(0, 5);
 
   return (
-    <footer className="relative z-10 border-t border-white/10 bg-black/85 backdrop-blur-xl pt-12 sm:pt-16 pb-8">
-      <div className="container mx-auto px-5 sm:px-6 lg:px-8">
+    <footer className="relative z-10 border-t border-white/[0.08] bg-[#05080F]/95 backdrop-blur-xl pt-12 sm:pt-16 pb-24 lg:pb-8">
+      <div className="container mx-auto px-5 sm:px-6 lg:px-8 max-w-7xl">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 mb-10 sm:mb-12">
           <div>
             <Link href={prefix ? "/ar/" : "/"} className="flex items-center gap-3 mb-3">
@@ -123,9 +123,10 @@ export function Footer() {
               {business.contact.phone && (
                 <li>
                   <a
-                    href={`tel:${business.contact.phone}`}
+                    href={`tel:${business.contact.phone.replace(/\s+/g, "")}`}
+                    dir="ltr"
                     onClick={() => trackAnalyticsEvent("phone_click", { lang })}
-                    className="hover:text-primary transition-colors"
+                    className="hover:text-primary transition-colors inline-block tabular-nums"
                   >
                     {business.contact.phone}
                   </a>

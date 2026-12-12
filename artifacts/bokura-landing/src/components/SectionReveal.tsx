@@ -15,11 +15,10 @@ export function SectionReveal({ children, className = "" }: SectionRevealProps) 
     <div className={`relative overflow-x-clip ${className}`}>
       <div
         aria-hidden="true"
-        className="absolute top-0 left-0 right-0 pointer-events-none z-10 h-px opacity-40"
-        style={{
-          background: "linear-gradient(90deg, transparent, #00d4ff, #d4a017, transparent)",
-        }}
-      />
+        className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8"
+      >
+        <div className="h-px w-full bg-gradient-to-r from-transparent via-white/[0.08] to-transparent" />
+      </div>
       {children}
     </div>
   );

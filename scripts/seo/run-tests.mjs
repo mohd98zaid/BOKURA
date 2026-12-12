@@ -4,7 +4,11 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-import { calculateUaeVat } from "../../artifacts/bokura-landing/src/lib/vatCalculator.ts";
+import {
+  calculateUaeVat,
+  calculateUaeVatExtended,
+  calculateUaeCorporateTax,
+} from "../../artifacts/bokura-landing/src/lib/vatCalculator.ts";
 import { validateSiteUrl, normalizeRoutePath } from "../../artifacts/bokura-landing/src/config/site.ts";
 import { getPublishedRoutes, findRouteByPath, getAlternatePath } from "../../artifacts/bokura-landing/src/seo/routes.ts";
 import { buildHreflangLinks } from "../../artifacts/bokura-landing/src/seo/hreflang.ts";
@@ -22,6 +26,83 @@ test("calculateUaeVat handles exclusive, inclusive, zero-rated, and rounding", (
   assert.deepEqual(zero, { netAmount: 2500.55, vatAmount: 0, grossAmount: 2500.55, effectiveRate: 0 });
 
   assert.throws(() => calculateUaeVat({ amount: -10, mode: "exclusive", rate: 5 }));
+});
+
+test("calculateUaeVatExtended covers Exempt, Out-of-Scope, Reverse Charge, fixed discount, and FTA thresholds", () => {
+  const stdWithDiscount = calculateUaeVatExtended({
+    amount: 12000,
+    mode: "exclusive",
+    treatment: "standard",
+    fixedDiscount: 2000,
+    annualTaxableTurnover: 400000,
+  });
+  assert.equal(stdWithDiscount.netAmount, 10000);
+  assert.equal(stdWithDiscount.vatAmount, 500);
+  assert.equal(stdWithDiscount.grossAmount, 10500);
+  assert.equal(stdWithDiscount.invoiceRequirement, "full_required");
+  assert.equal(stdWithDiscount.registrationStatus, "mandatory");
+
+  const exempt = calculateUaeVatExtended({
+    amount: 5000,
+    mode: "exclusive",
+    treatment: "exempt",
+    annualTaxableTurnover: 200000,
+  });
+  assert.equal(exempt.vatAmount, 0);
+  assert.equal(exempt.inputVatRecoverable, "no");
+  assert.equal(exempt.countsTowardThreshold, false);
+  assert.equal(exempt.invoiceRequirement, "commercial_non_vat");
+  assert.equal(exempt.registrationStatus, "voluntary");
+
+  const rcm = calculateUaeVatExtended({
+    amount: 4000,
+    mode: "exclusive",
+    treatment: "reverse_charge",
+  });
+  assert.equal(rcm.vatAmount, 0);
+  assert.equal(rcm.reverseChargeVat, 200);
+  assert.equal(rcm.invoiceRequirement, "full_required");
+
+  const oos = calculateUaeVatExtended({
+    amount: 1000,
+    mode: "inclusive",
+    treatment: "out_of_scope",
+    fixedDiscount: 2000, // clamped to 1000
+    annualTaxableTurnover: 100000,
+  });
+  assert.equal(oos.netAmount, 0);
+  assert.equal(oos.discountApplied, 1000);
+  assert.equal(oos.inputVatRecoverable, "na");
+  assert.equal(oos.registrationStatus, "below_threshold");
+});
+
+test("calculateUaeCorporateTax applies 0% up to AED 375k, 9% above, and Small Business Relief <= AED 3M", () => {
+  const underThreshold = calculateUaeCorporateTax({
+    annualRevenue: 1_500_000,
+    taxableProfit: 375_000,
+    electSmallBusinessRelief: false,
+  });
+  assert.equal(underThreshold.taxDue, 0);
+  assert.equal(underThreshold.amountAboveThreshold, 0);
+
+  const standardTax = calculateUaeCorporateTax({
+    annualRevenue: 4_000_000,
+    taxableProfit: 500_000,
+    electSmallBusinessRelief: true, // ineligible because revenue > 3M
+  });
+  assert.equal(standardTax.smallBusinessReliefEligible, false);
+  assert.equal(standardTax.smallBusinessReliefApplied, false);
+  assert.equal(standardTax.amountAboveThreshold, 125_000);
+  assert.equal(standardTax.taxDue, 11_250);
+
+  const reliefApplied = calculateUaeCorporateTax({
+    annualRevenue: 2_500_000,
+    taxableProfit: 600_000,
+    electSmallBusinessRelief: true,
+  });
+  assert.equal(reliefApplied.smallBusinessReliefEligible, true);
+  assert.equal(reliefApplied.smallBusinessReliefApplied, true);
+  assert.equal(reliefApplied.taxDue, 0);
 });
 
 test("validateSiteUrl enforces strict production origin and rejects staging domains", () => {
@@ -151,6 +232,32 @@ test("API inquiry endpoint validates, fails closed when unconfigured, delivers w
 
     const written = await fs.readFile(tmpFile, "utf8");
     assert.ok(written.includes(okBody.id));
+    await fs.unlink(tmpFile).catch(() => {});
+
+    // 6. Rate limiter ignores un-proxied spoofed X-Forwarded-For headers and locks untrusted CORS
+    resetInquiryGuardsForTest();
+    for (let i = 0; i < 5; i++) {
+      const r = await fetch(`${baseUrl}/api/inquiries`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Origin: "https://untrusted.example",
+          "X-Forwarded-For": `203.0.113.${i + 1}`,
+        },
+        body: JSON.stringify({ ...validPayload, email: `rate${i}@example.ae` }),
+      });
+      assert.equal(r.status, 201);
+      assert.equal(r.headers.get("access-control-allow-origin"), null);
+    }
+    const sixth = await fetch(`${baseUrl}/api/inquiries`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": "203.0.113.99",
+      },
+      body: JSON.stringify({ ...validPayload, email: "rate99@example.ae" }),
+    });
+    assert.equal(sixth.status, 429);
     await fs.unlink(tmpFile).catch(() => {});
   } finally {
     delete process.env.INQUIRY_SINK_FILE;

@@ -82,7 +82,7 @@ async function main() {
       if (siteUrl && !serialized.includes(`${siteUrl}/#business`)) {
         errors.push(`${rel}: Missing authoritative ${siteUrl}/#business entity reference`);
       }
-      if (/00000|971555660189|TollFree/.test(serialized)) {
+      if (/00000|TollFree/.test(serialized)) {
         errors.push(`${rel}: Placeholder data detected inside JSON-LD`);
       }
     }

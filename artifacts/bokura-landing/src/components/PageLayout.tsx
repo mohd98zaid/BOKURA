@@ -1,15 +1,14 @@
 import React, { Suspense, useEffect, useState, ReactNode } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { FloatingCTA } from "@/components/FloatingCTA";
 import { InquireModal } from "@/components/InquireModal";
 import { ScrollProgressBar } from "@/components/ScrollProgressBar";
 import { CSSFallbackBackground } from "@/components/CSSFallbackBackground";
 import { ConsentBanner } from "@/components/ConsentBanner";
 
-const LazyThreeBackground = React.lazy(() =>
-  import("@/components/ThreeBackground").then((m) => ({
-    default: m.ThreeBackground,
+const LazyModernBackground = React.lazy(() =>
+  import("@/components/ModernBackground").then((m) => ({
+    default: m.ModernBackground,
   })),
 );
 
@@ -18,7 +17,7 @@ export function PageLayout({
   currentPath,
   onModalStateChange,
 }: {
-  children: ReactNode;
+  children: ReactNode | ((ctx: { openModal: () => void }) => ReactNode);
   currentPath?: string;
   onModalStateChange?: (open: boolean) => void;
 }) {
@@ -40,24 +39,23 @@ export function PageLayout({
   };
 
   return (
-    <div className="min-h-screen bg-[#050508] text-foreground font-sans relative selection:bg-primary/30 flex flex-col">
+    <div className="min-h-screen text-foreground font-sans relative selection:bg-primary/25 flex flex-col">
       {clientReady && <ScrollProgressBar />}
       <CSSFallbackBackground />
       {clientReady && (
         <Suspense fallback={null}>
-          <LazyThreeBackground />
+          <LazyModernBackground />
         </Suspense>
       )}
 
       <Navbar onOpenModal={handleOpenModal} />
 
-      <main id="main-content" className="flex-grow">
-        {children}
+      <main id="main-content" className="relative z-10 flex-grow">
+        {typeof children === "function" ? children({ openModal: handleOpenModal }) : children}
       </main>
 
       <Footer />
 
-      <FloatingCTA onOpenModal={handleOpenModal} />
       <InquireModal open={modalOpen} onOpenChange={handleOpenChange} sourcePath={currentPath} />
       {clientReady && <ConsentBanner />}
     </div>

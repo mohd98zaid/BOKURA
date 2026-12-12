@@ -10,6 +10,9 @@ export function createApp(options?: { staticDir?: string }): Express {
   const app: Express = express();
 
   app.disable("x-powered-by");
+  if (process.env["TRUST_PROXY"] === "true") {
+    app.set("trust proxy", 1);
+  }
 
   app.use((_req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
@@ -38,7 +41,31 @@ export function createApp(options?: { staticDir?: string }): Express {
       },
     }),
   );
-  app.use(cors());
+  const allowedOrigins = new Set<string>(
+    [
+      process.env["SITE_URL"],
+      ...(process.env["CORS_ORIGINS"]?.split(",") ?? []),
+    ]
+      .map((s) => s?.trim())
+      .filter((s): s is string => Boolean(s)),
+  );
+
+  app.use(
+    cors({
+      origin(origin, callback) {
+        // Same-origin requests, CLI tools, and health probes omit Origin
+        if (!origin) return callback(null, true);
+        if (allowedOrigins.has(origin)) return callback(null, true);
+        if (
+          process.env["NODE_ENV"] !== "production" &&
+          /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)
+        ) {
+          return callback(null, true);
+        }
+        return callback(null, false);
+      },
+    }),
+  );
   app.use(express.json({ limit: "64kb" }));
   app.use(express.urlencoded({ extended: true, limit: "64kb" }));
 

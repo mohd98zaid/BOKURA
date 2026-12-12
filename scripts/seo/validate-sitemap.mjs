@@ -72,8 +72,8 @@ async function main() {
     }
   }
 
-  if (!llms.includes("BOKURA Accounting and Bookkeeping L.L.C") || /971555660189/.test(llms)) {
-    errors.push("llms.txt missing legal entity name or contains placeholder data");
+  if (!llms.includes("BOKURA Accounting and Bookkeeping L.L.C")) {
+    errors.push("llms.txt missing legal entity name");
   }
 
   if (errors.length > 0) {

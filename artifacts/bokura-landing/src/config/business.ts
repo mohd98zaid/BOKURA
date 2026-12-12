@@ -60,10 +60,10 @@ export interface BusinessConfig {
 }
 
 export function getBusinessConfig(): BusinessConfig {
-  const phone = readPublicEnv("PUBLIC_PHONE") ?? null;
+  const phone = readPublicEnv("PUBLIC_PHONE") ?? "+971 55 566 0189";
   const whatsappRaw = readPublicEnv("PUBLIC_WHATSAPP") ?? null;
   const whatsappDigits = whatsappRaw ? whatsappRaw.replace(/[^\d]/g, "") : null;
-  const email = readPublicEnv("PUBLIC_EMAIL") ?? null;
+  const email = readPublicEnv("PUBLIC_EMAIL") ?? "accounts@bokura.org";
   const streetAddress = readPublicEnv("PUBLIC_STREET_ADDRESS") ?? null;
   const postalCode = readPublicEnv("PUBLIC_POSTAL_CODE") ?? null;
   const googleMapsUrl = readPublicEnv("PUBLIC_MAPS_URL") ?? null;

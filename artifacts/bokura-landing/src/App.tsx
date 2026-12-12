@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { LenisProvider } from "@/lib/LenisProvider";
 import { detectLangFromPath, getSiteConfig, normalizeRoutePath } from "@/config/site";
@@ -158,14 +157,12 @@ export function App({ ssrPath }: { ssrPath?: string }) {
 
   return (
     <LenisProvider>
-      <TooltipProvider>
-        <WouterRouter base={base} ssrPath={ssrPath}>
-          <LanguageProvider forcedLang={forcedLang}>
-            <RouteEffects />
-            <AppRoutes />
-          </LanguageProvider>
-        </WouterRouter>
-      </TooltipProvider>
+      <WouterRouter base={base} ssrPath={ssrPath}>
+        <LanguageProvider forcedLang={forcedLang}>
+          <RouteEffects />
+          <AppRoutes />
+        </LanguageProvider>
+      </WouterRouter>
     </LenisProvider>
   );
 }

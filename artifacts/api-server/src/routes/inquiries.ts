@@ -10,6 +10,8 @@ const router: IRouter = Router();
 const RATE_WINDOW_MS = 15 * 60 * 1000;
 const RATE_MAX_REQUESTS = 5;
 const DUPLICATE_WINDOW_MS = 5 * 60 * 1000;
+const MAX_TRACKED_IPS = 5000;
+const OUTBOUND_TIMEOUT_MS = 10_000;
 
 const ipHits = new Map<string, number[]>();
 const recentFingerprints = new Map<string, number>();
@@ -20,15 +22,30 @@ export function resetInquiryGuardsForTest(): void {
 }
 
 function getClientIp(req: Request): string {
-  const forwarded = req.headers["x-forwarded-for"];
-  if (typeof forwarded === "string" && forwarded.length > 0) {
-    return forwarded.split(",")[0]?.trim() || "unknown";
-  }
-  return req.ip || "unknown";
+  return req.ip || req.socket?.remoteAddress || "unknown";
 }
 
 function isRateLimited(ip: string, now: number): boolean {
   const windowStart = now - RATE_WINDOW_MS;
+
+  // Sweep expired IPs periodically to prevent unbounded Map growth under distributed probes
+  if (ipHits.size > 250) {
+    for (const [key, timestamps] of ipHits.entries()) {
+      const fresh = timestamps.filter((ts) => ts > windowStart);
+      if (fresh.length === 0) {
+        ipHits.delete(key);
+      } else if (fresh.length !== timestamps.length) {
+        ipHits.set(key, fresh);
+      }
+    }
+  }
+
+  // Cap total tracked entries if flooded faster than window expiry
+  if (!ipHits.has(ip) && ipHits.size >= MAX_TRACKED_IPS) {
+    const oldestKey = ipHits.keys().next().value;
+    if (oldestKey) ipHits.delete(oldestKey);
+  }
+
   const existing = (ipHits.get(ip) ?? []).filter((ts) => ts > windowStart);
   if (existing.length >= RATE_MAX_REQUESTS) {
     ipHits.set(ip, existing);
@@ -65,6 +82,7 @@ async function deliverViaWebhook(
   const res = await fetch(webhookUrl, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    signal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS),
     body: JSON.stringify({
       inquiryId,
       receivedAt: new Date().toISOString(),
@@ -89,6 +107,7 @@ async function deliverViaResend(
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
     },
+    signal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS),
     body: JSON.stringify({
       from: fromEmail,
       to: [toEmail],

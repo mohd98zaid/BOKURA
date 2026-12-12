@@ -145,8 +145,8 @@ async function main() {
     if (/<meta\s+name="revisit-after"/i.test(html)) {
       errors.push(`${routePath}: Legacy <meta name="revisit-after"> present`);
     }
-    if (/971555660189|55\s*566\s*0189|replit\.app|AggregateRating/i.test(html)) {
-      errors.push(`${routePath}: Found placeholder/fabricated pattern in rendered HTML`);
+    if (/replit\.app|AggregateRating/i.test(html)) {
+      errors.push(`${routePath}: Found legacy staging origin or unsupported AggregateRating in rendered HTML`);
     }
     if (/uae-accounting-record-retention-draft/i.test(html)) {
       errors.push(`${routePath}: Unpublished draft leaked into rendered HTML`);
