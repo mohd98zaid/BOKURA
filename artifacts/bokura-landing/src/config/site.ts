@@ -87,9 +87,30 @@ export function validateSiteUrl(rawUrl: string | undefined, options?: { allowPre
 }
 
 export function getSiteConfig(options?: { requireStrictUrl?: boolean }): SiteConfig {
-  const rawSiteUrl = readEnv("SITE_URL") ?? readEnv("VITE_SITE_URL");
+  let rawSiteUrl = readEnv("SITE_URL") ?? readEnv("VITE_SITE_URL");
+  let inferredVercelPreview = false;
+
+  if (!rawSiteUrl && readEnv("VERCEL") === "1") {
+    const vercelEnv = readEnv("VERCEL_ENV");
+    const vercelHost =
+      vercelEnv === "production"
+        ? readEnv("VERCEL_PROJECT_PRODUCTION_URL") ?? readEnv("VERCEL_URL")
+        : readEnv("VERCEL_URL") ?? readEnv("VERCEL_BRANCH_URL");
+
+    if (vercelHost) {
+      rawSiteUrl = vercelHost.startsWith("http") ? vercelHost : `https://${vercelHost}`;
+      const isVercelPreviewHost = /\.vercel\.app$/i.test(vercelHost);
+      inferredVercelPreview = vercelEnv !== "production" || isVercelPreviewHost;
+    }
+  }
+
+  const allowPreviewEnv = readEnv("ALLOW_PREVIEW_BUILD");
+  const allowPreview =
+    allowPreviewEnv !== undefined ? allowPreviewEnv === "true" : inferredVercelPreview ? true : undefined;
+
   const { origin, isPreview } = validateSiteUrl(rawSiteUrl, {
     requireStrict: options?.requireStrictUrl,
+    allowPreview,
   });
 
   const explicitIndexable = readEnv("SITE_INDEXABLE");

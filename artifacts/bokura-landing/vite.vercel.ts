@@ -21,6 +21,9 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes("node_modules/lenis")) return "lenis";
+          if (id.includes("node_modules/@radix-ui") || id.includes("node_modules/lucide-react")) {
+            return "ui-vendor";
+          }
           if (id.includes("node_modules/react") || id.includes("node_modules/react-dom")) {
             return "react-vendor";
           }

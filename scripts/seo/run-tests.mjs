@@ -9,7 +9,7 @@ import {
   calculateUaeVatExtended,
   calculateUaeCorporateTax,
 } from "../../artifacts/bokura-landing/src/lib/vatCalculator.ts";
-import { validateSiteUrl, normalizeRoutePath } from "../../artifacts/bokura-landing/src/config/site.ts";
+import { validateSiteUrl, normalizeRoutePath, getSiteConfig } from "../../artifacts/bokura-landing/src/config/site.ts";
 import { getPublishedRoutes, findRouteByPath, getAlternatePath } from "../../artifacts/bokura-landing/src/seo/routes.ts";
 import { buildHreflangLinks } from "../../artifacts/bokura-landing/src/seo/hreflang.ts";
 import app, { createApp } from "../../artifacts/api-server/src/app.ts";
@@ -129,6 +129,51 @@ test("validateSiteUrl enforces strict production origin and rejects staging doma
   });
   assert.equal(prod.origin, "https://bokura.org");
   assert.equal(prod.isPreview, false);
+});
+
+test("getSiteConfig handles Vercel preview and production system env vars automatically", () => {
+  const saved = {
+    SITE_URL: process.env.SITE_URL,
+    VITE_SITE_URL: process.env.VITE_SITE_URL,
+    ALLOW_PREVIEW_BUILD: process.env.ALLOW_PREVIEW_BUILD,
+    VERCEL: process.env.VERCEL,
+    VERCEL_ENV: process.env.VERCEL_ENV,
+    VERCEL_URL: process.env.VERCEL_URL,
+    VERCEL_PROJECT_PRODUCTION_URL: process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  };
+
+  try {
+    delete process.env.SITE_URL;
+    delete process.env.VITE_SITE_URL;
+    delete process.env.ALLOW_PREVIEW_BUILD;
+    process.env.VERCEL = "1";
+
+    // Preview deployment uses VERCEL_URL with noindex
+    process.env.VERCEL_ENV = "preview";
+    process.env.VERCEL_URL = "bokura-git-main.vercel.app";
+    const previewCfg = getSiteConfig({ requireStrictUrl: true });
+    assert.equal(previewCfg.siteUrl, "https://bokura-git-main.vercel.app");
+    assert.equal(previewCfg.isPreviewDeployment, true);
+    assert.equal(previewCfg.isIndexable, false);
+
+    // Production without custom domain falls back to .vercel.app but stays noindex
+    process.env.VERCEL_ENV = "production";
+    process.env.VERCEL_PROJECT_PRODUCTION_URL = "bokura.vercel.app";
+    const vercelAppProd = getSiteConfig({ requireStrictUrl: true });
+    assert.equal(vercelAppProd.siteUrl, "https://bokura.vercel.app");
+    assert.equal(vercelAppProd.isIndexable, false);
+
+    // Production with custom domain becomes indexable automatically
+    process.env.VERCEL_PROJECT_PRODUCTION_URL = "bokura.org";
+    const customDomainProd = getSiteConfig({ requireStrictUrl: true });
+    assert.equal(customDomainProd.siteUrl, "https://bokura.org");
+    assert.equal(customDomainProd.isIndexable, true);
+  } finally {
+    for (const [k, v] of Object.entries(saved)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  }
 });
 
 test("route registry enforces trailing slashes, EN/AR parity, and draft exclusion", () => {
