@@ -84,47 +84,59 @@ async function main() {
     graph.set(route, [...targets]);
   }
 
-  // BFS from "/" and "/ar/" to check orphan pages & crawl depth
-  const depth = new Map([["/", 0]]);
-  const queue = ["/"];
-  while (queue.length > 0) {
-    const current = queue.shift();
-    const currentDepth = depth.get(current);
-    for (const next of graph.get(current) ?? []) {
-      if (!depth.has(next)) {
-        depth.set(next, currentDepth + 1);
-        queue.push(next);
+  const bfsDepth = (start) => {
+    const depthMap = new Map([[start, 0]]);
+    const queue = [start];
+    while (queue.length > 0) {
+      const current = queue.shift();
+      const currentDepth = depthMap.get(current);
+      for (const next of graph.get(current) ?? []) {
+        if (!depthMap.has(next)) {
+          depthMap.set(next, currentDepth + 1);
+          queue.push(next);
+        }
       }
     }
-  }
+    return depthMap;
+  };
+
+  // BFS from "/" and "/ar/" to check orphan pages & crawl depth in both editions
+  const enDepth = bfsDepth("/");
+  const arDepth = bfsDepth("/ar/");
 
   const orphans = [];
   const tooDeep = [];
   for (const route of graph.keys()) {
     if (route === "/404/" || route === "/ar/404/") continue;
-    if (!depth.has(route)) {
+    const isAr = route === "/ar/" || route.startsWith("/ar/");
+    const activeDepth = isAr ? arDepth : enDepth;
+    const rootLabel = isAr ? "/ar/" : "/";
+
+    if (!enDepth.has(route) || !activeDepth.has(route)) {
       orphans.push(route);
-    } else if (depth.get(route) > 3) {
-      tooDeep.push(`${route} (depth=${depth.get(route)})`);
+    } else if (activeDepth.get(route) > 3) {
+      tooDeep.push(`${route} (depth=${activeDepth.get(route)} from ${rootLabel})`);
     }
   }
 
-  if (brokenLinks.length > 0 || orphans.length > 0) {
+  if (brokenLinks.length > 0 || orphans.length > 0 || tooDeep.length > 0) {
     if (brokenLinks.length > 0) {
       console.error(`[seo:links] Broken internal links (${brokenLinks.length}):`);
       for (const b of brokenLinks) console.error(`  - ${b}`);
     }
     if (orphans.length > 0) {
-      console.error(`[seo:links] Orphan pages unreachable from "/" (${orphans.length}):`);
+      console.error(`[seo:links] Orphan pages unreachable from root (${orphans.length}):`);
       for (const o of orphans) console.error(`  - ${o}`);
+    }
+    if (tooDeep.length > 0) {
+      console.error(`[seo:links] Pages deeper than 3 clicks (${tooDeep.length}):`);
+      for (const d of tooDeep) console.error(`  - ${d}`);
     }
     process.exit(1);
   }
 
   console.log(
-    `[seo:links] PASS — Checked ${graph.size} pages: 0 broken links, 0 orphan pages${
-      tooDeep.length > 0 ? ` (${tooDeep.length} pages at depth > 3: ${tooDeep.join(", ")})` : ", all pages <= 3 clicks from /"
-    }.`,
+    `[seo:links] PASS — Checked ${graph.size} pages: 0 broken links, 0 orphan pages, all EN/AR pages <= 3 clicks from their roots.`,
   );
 }
 

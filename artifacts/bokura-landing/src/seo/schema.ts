@@ -201,6 +201,26 @@ export function buildPageSchemaGraph(params: {
         image: `${origin}/opengraph.jpg`,
         citation: content.regulatoryRefs.map((ref) => ref.url),
       });
+    } else if (res && res.kind === "tool") {
+      const content = res.content[route.lang];
+      graph.push({
+        "@type": "WebApplication",
+        "@id": `${canonicalUrl}#tool`,
+        name: content.title,
+        description: content.shortSummary,
+        url: canonicalUrl,
+        inLanguage: locale,
+        applicationCategory: "FinanceApplication",
+        operatingSystem: "Any",
+        browserRequirements: "Requires JavaScript",
+        isAccessibleForFree: true,
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "AED",
+        },
+        provider: { "@id": businessId },
+      });
     }
   }
 

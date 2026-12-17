@@ -75,10 +75,25 @@ async function main() {
     }
 
     // 4. Title & Description
-    const title = extractTag(html, /<title>([^<]+)<\/title>/i);
-    const description = extractTag(html, /<meta\s+name="description"\s+content="([^"]*)"/i);
+    const decodeEntities = (s) =>
+      s
+        .replaceAll("&amp;", "&")
+        .replaceAll("&lt;", "<")
+        .replaceAll("&gt;", ">")
+        .replaceAll("&quot;", '"')
+        .replaceAll("&#39;", "'");
+    const rawTitle = extractTag(html, /<title>([^<]+)<\/title>/i);
+    const rawDescription = extractTag(html, /<meta\s+name="description"\s+content="([^"]*)"/i);
+    const title = rawTitle ? decodeEntities(rawTitle) : null;
+    const description = rawDescription ? decodeEntities(rawDescription) : null;
     if (!title) errors.push(`${routePath}: Missing <title>`);
     if (!description) errors.push(`${routePath}: Missing meta description`);
+    if (!is404 && title && title.length > 65) {
+      errors.push(`${routePath}: <title> exceeds 65 characters (${title.length})`);
+    }
+    if (!is404 && description && description.length > 165) {
+      errors.push(`${routePath}: Meta description exceeds 165 characters (${description.length})`);
+    }
 
     // 5. Canonical
     const canonicalMatches = [...html.matchAll(/<link\s+rel="canonical"\s+href="([^"]+)"/gi)];

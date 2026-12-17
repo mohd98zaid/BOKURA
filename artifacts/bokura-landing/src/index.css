@@ -14,7 +14,6 @@ html[dir="rtl"] .font-display {
 
 @import "tailwindcss";
 @import "tw-animate-css";
-@plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
 

@@ -11,14 +11,20 @@ const RATE_WINDOW_MS = 15 * 60 * 1000;
 const RATE_MAX_REQUESTS = 5;
 const DUPLICATE_WINDOW_MS = 5 * 60 * 1000;
 const MAX_TRACKED_IPS = 5000;
+const MAX_FINGERPRINTS = 5000;
+const SWEEP_INTERVAL_MS = 60 * 1000;
 const OUTBOUND_TIMEOUT_MS = 10_000;
 
 const ipHits = new Map<string, number[]>();
 const recentFingerprints = new Map<string, number>();
+let lastIpSweep = 0;
+let lastFingerprintSweep = 0;
 
 export function resetInquiryGuardsForTest(): void {
   ipHits.clear();
   recentFingerprints.clear();
+  lastIpSweep = 0;
+  lastFingerprintSweep = 0;
 }
 
 function getClientIp(req: Request): string {
@@ -28,8 +34,9 @@ function getClientIp(req: Request): string {
 function isRateLimited(ip: string, now: number): boolean {
   const windowStart = now - RATE_WINDOW_MS;
 
-  // Sweep expired IPs periodically to prevent unbounded Map growth under distributed probes
-  if (ipHits.size > 250) {
+  // Sweep expired IPs at most once per minute (or when near capacity) instead of O(N) on every POST
+  if (ipHits.size >= MAX_TRACKED_IPS || (ipHits.size > 250 && now - lastIpSweep >= SWEEP_INTERVAL_MS)) {
+    lastIpSweep = now;
     for (const [key, timestamps] of ipHits.entries()) {
       const fresh = timestamps.filter((ts) => ts > windowStart);
       if (fresh.length === 0) {
@@ -58,12 +65,26 @@ function isRateLimited(ip: string, now: number): boolean {
 
 function isDuplicateSubmission(data: InquirySubmission, now: number): boolean {
   const cutoff = now - DUPLICATE_WINDOW_MS;
-  for (const [k, ts] of recentFingerprints.entries()) {
-    if (ts < cutoff) recentFingerprints.delete(k);
+  if (
+    recentFingerprints.size >= MAX_FINGERPRINTS ||
+    (recentFingerprints.size > 250 && now - lastFingerprintSweep >= SWEEP_INTERVAL_MS)
+  ) {
+    lastFingerprintSweep = now;
+    for (const [k, ts] of recentFingerprints.entries()) {
+      if (ts < cutoff) recentFingerprints.delete(k);
+    }
   }
+
+  if (recentFingerprints.size >= MAX_FINGERPRINTS) {
+    const oldestKey = recentFingerprints.keys().next().value;
+    if (oldestKey) recentFingerprints.delete(oldestKey);
+  }
+
   const fingerprint = crypto
     .createHash("sha256")
-    .update(`${data.email.toLowerCase()}|${data.message.toLowerCase()}`)
+    .update(
+      `${data.email.toLowerCase()}\0${data.businessType}\0${data.language}\0${data.message.toLowerCase()}`,
+    )
     .digest("hex");
 
   const prev = recentFingerprints.get(fingerprint);

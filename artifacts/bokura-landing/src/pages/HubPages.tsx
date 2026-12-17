@@ -59,6 +59,36 @@ export function ServicesHubPage() {
               );
             })}
           </div>
+
+          <section className="mt-10 surface-ledger p-6 sm:p-8 rounded-2xl grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <h2 className="text-lg font-display font-bold text-white mb-2">
+                {lang === "ar"
+                  ? "كيف نُنسّق خدمات المحاسبة والضرائب الشهرية؟"
+                  : "How Monthly Accounting & Compliance Schedules Work"}
+              </h2>
+              <p className="text-sm text-gray-300 leading-relaxed">
+                {lang === "ar"
+                  ? "تجمع حزمنا الشهرية بين مسك الدفاتر، ومطابقة الحسابات المصرفية، وتجهيز ملفات ضريبة القيمة المضافة ربع السنوية، وحسابات ضريبة الشركات، وجداول رواتب نظام حماية الأجور لتجنب العمل المتراكم بنهاية العام."
+                  : "Our retainers align daily bookkeeping, bank reconciliations, quarterly VAT 201 schedules, Corporate Tax record-keeping, and MoHRE WPS payroll timelines under one recurring monthly workflow—preventing year-end cleanups."}
+              </p>
+            </div>
+            <div>
+              <h2 className="text-lg font-display font-bold text-white mb-2">
+                {lang === "ar"
+                  ? "التغطية في دبي والإمارات السبع"
+                  : "Deira Office & Remote UAE Delivery"}
+              </h2>
+              <p className="text-sm text-gray-300 leading-relaxed mb-3">
+                {lang === "ar"
+                  ? "نعقد اجتماعات حضورية بموعد مسبق في ديرة بدبي، ونخدم الشركات في أبوظبي والشارقة وعجمان وكافة الإمارات عن بُعد عبر الأنظمة السحابية."
+                  : "Meet our team in person in Deira, Dubai by appointment, or onboard remotely from Abu Dhabi, Sharjah, Ajman, and across every UAE Emirate."}
+              </p>
+              <Link href={`${prefix}/locations/deira/`} className="text-xs font-semibold text-primary hover:underline">
+                {lang === "ar" ? "تفاصيل موقع ديرة ←" : "View Deira coverage details →"}
+              </Link>
+            </div>
+          </section>
         </div>
         </div>
       )}
@@ -109,6 +139,36 @@ export function IndustriesHubPage() {
               );
             })}
           </div>
+
+          <section className="mt-10 surface-ledger p-6 sm:p-8 rounded-2xl grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <h2 className="text-lg font-display font-bold text-white mb-2">
+                {lang === "ar"
+                  ? "شركات البر الرئيسي مقابل المناطق الحرة"
+                  : "Mainland DED vs. Free Zone Accounting Requirements"}
+              </h2>
+              <p className="text-sm text-gray-300 leading-relaxed">
+                {lang === "ar"
+                  ? "تختلف التزامات التوثيق حسب طبيعة الترخيص؛ فبينما تركز شركات المناطق الحرة على تصنيف المناطق المحددة وجاهزية التدقيق للتجديد وتأهل ضريبة الشركات، تحتاج شركات البر الرئيسي لتسويات مستمرة للذمم والمخزون ورواتب نظام حماية الأجور."
+                  : "Documentation requirements differ by license jurisdiction: Free Zone companies require Designated Zone VAT classification, audit-ready annual schedules, and Corporate Tax qualifying income files, whereas Mainland LLCs often balance multi-branch POS, supplier ledgers, and MoHRE WPS payroll."}
+              </p>
+            </div>
+            <div>
+              <h2 className="text-lg font-display font-bold text-white mb-2">
+                {lang === "ar"
+                  ? "ابدأ بترتيب دليل الحسابات لقطاعك"
+                  : "Tailored Chart of Accounts Setup"}
+              </h2>
+              <p className="text-sm text-gray-300 leading-relaxed mb-3">
+                {lang === "ar"
+                  ? "نصمم هيكل الحسابات ومراكز التكلفة بما يتناسب مع نشاطك التجاري أو الخدمي أو متاجر التجارة الإلكترونية قبل بدء الإغلاق الشهري."
+                  : "We configure your chart of accounts, VAT tax codes, and inventory or marketplace clearing accounts to match how your business actually operates."}
+              </p>
+              <Link href={`${prefix}/contact/`} className="text-xs font-semibold text-primary hover:underline">
+                {lang === "ar" ? "احجز مراجعة لنشاطك ←" : "Schedule a sector scope call →"}
+              </Link>
+            </div>
+          </section>
         </div>
       </div>
     </PageLayout>
@@ -162,6 +222,19 @@ export function ResourcesHubPage() {
               );
             })}
           </div>
+
+          <section className="mt-10 surface-ledger p-6 sm:p-8 rounded-2xl">
+            <h2 className="text-lg font-display font-bold text-white mb-2">
+              {lang === "ar"
+                ? "المعايير التحريرية والمرجعية الرسمية"
+                : "Editorial Review & Regulatory Verification Standards"}
+            </h2>
+            <p className="text-sm text-gray-300 leading-relaxed">
+              {lang === "ar"
+                ? "تستند كل الأدلة وقوائم التحقق والحاسبات في هذا المركز إلى النصوص الرسمية المنشورة لدى الهيئة الاتحادية للضرائب ووزارة المالية ووزارة الموارد البشرية والتوطين، وتُراجع دورياً قبل إتاحتها للفهرسة."
+                : "Every guide, checklist, and calculator in this hub is checked against published Federal Tax Authority (FTA), UAE Ministry of Finance (MoF), and MoHRE guidance before publication. Draft materials remain excluded until editorial verification is complete."}
+            </p>
+          </section>
         </div>
       </div>
     </PageLayout>

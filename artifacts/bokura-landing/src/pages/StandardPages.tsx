@@ -243,6 +243,18 @@ export function ContactPage() {
                   <li>• {lang === "ar" ? "مراجعة أولية للملفات المحاسبية والضريبية" : "Initial bookkeeping, VAT, or Corporate Tax scope review"}</li>
                 </ul>
               </section>
+
+              <section className="liquid-glass p-6 rounded-2xl space-y-2.5">
+                <h2 className="text-base font-display font-bold text-white">
+                  {lang === "ar" ? "ما الذي يُفضل تجهيزه للاستشارة الأولى؟" : "What Helps Us Scope Your Consultation Faster"}
+                </h2>
+                <ul className="space-y-1.5 text-xs sm:text-sm text-gray-300">
+                  <li>• {lang === "ar" ? "نوع الرخصة التجارية (بر رئيسي أم منطقة حرة)" : "Trade license jurisdiction (Dubai Mainland DED or Free Zone authority)"}</li>
+                  <li>• {lang === "ar" ? "متوسط عدد الفواتير والمعاملات البنكية شهرياً" : "Approximate monthly sales/purchase invoices and bank accounts"}</li>
+                  <li>• {lang === "ar" ? "حالة التسجيل في ضريبة القيمة المضافة وضريبة الشركات" : "Current VAT TRN status and Corporate Tax EmaraTax registration status"}</li>
+                  <li>• {lang === "ar" ? "البرنامج المحاسبي الحالي إن وُجد (مثل Zoho أو Xero أو QuickBooks)" : "Current accounting software, if any (Zoho Books, Xero, QuickBooks, or spreadsheets)"}</li>
+                </ul>
+              </section>
             </aside>
           </div>
         </div>
@@ -313,20 +325,24 @@ export function PrivacyPolicyPage() {
             {lang === "ar" ? (
               <>
                 <h2 className="text-lg font-display font-bold text-white">1. البيانات التي نجمعها</h2>
-                <p>عند إرسال نموذج الاستشارة، نجمع الاسم ورقم الهاتف والبريد الإلكتروني ونوع الكيان التجاري وحجم المعاملات التقديري ورسالتك للرد على طلبك.</p>
-                <h2 className="text-lg font-display font-bold text-white">2. كيفية استخدام البيانات</h2>
-                <p>تُستخدم تفاصيل الاستفسار حصراً للتواصل معك بشأن خدمات المحاسبة ومسك الدفاتر والضرائب، ولا تُباع أو تُؤجر لأي أطراف ثالثة.</p>
+                <p>عند إرسال نموذج الاستشارة عبر موقع بوكورا للمحاسبة ومسك الدفاتر ذ.م.م، نجمع الاسم ورقم الهاتف والبريد الإلكتروني ونوع الكيان التجاري وحجم المعاملات التقديري ورسالتك للرد على طلبك وتقييم نطاق الخدمة المحاسبية المطلوب.</p>
+                <h2 className="text-lg font-display font-bold text-white">2. كيفية استخدام البيانات وحمايتها</h2>
+                <p>تُستخدم تفاصيل الاستفسار حصراً للتواصل معك بشأن خدمات المحاسبة ومسك الدفاتر وضريبة القيمة المضافة وضريبة الشركات والرواتب، ولا تُباع أو تُؤجر لأي أطراف ثالثة. كما نحرص على معالجة البيانات وفق مبادئ حماية البيانات الشخصية المعمول بها في دولة الإمارات.</p>
                 <h2 className="text-lg font-display font-bold text-white">3. التحليلات وملفات التفضيلات</h2>
-                <p>لا تُرسل بياناتك الشخصية أو محتوى رسالتك إلى أدوات التحليلات، ولا تعمل أدوات القياس الاختيارية إلا بعد موافقتك الصريحة.</p>
+                <p>لا تُرسل بياناتك الشخصية أو محتوى رسالتك إلى أدوات التحليلات، ولا تعمل أدوات القياس الاختيارية إلا بعد موافقتك الصريحة، مع إمكانية رفضها أو تعديلها في أي وقت.</p>
+                <h2 className="text-lg font-display font-bold text-white">4. الاحتفاظ بالبيانات وحقوق الوصول</h2>
+                <p>يمكنك طلب تحديث بيانات التواصل الخاصة بك أو حذفها من سجلات الاستفسارات بمراسلتنا على البريد الرسمي الموضح في صفحة التواصل.</p>
               </>
             ) : (
               <>
                 <h2 className="text-lg font-display font-bold text-white">1. Information We Collect</h2>
-                <p>When you submit our consultation inquiry form, we collect your name, phone number, email address, business structure, estimated transaction volume, and inquiry message solely to evaluate and respond to your business request.</p>
-                <h2 className="text-lg font-display font-bold text-white">2. How Information Is Used</h2>
-                <p>We use inquiry details exclusively to communicate regarding requested accounting, bookkeeping, tax, or payroll services. We do not sell or rent contact details to third parties.</p>
-                <h2 className="text-lg font-display font-bold text-white">3. Analytics & Privacy Controls</h2>
-                <p>Personal names, email addresses, phone numbers, and free-text inquiry messages are never transmitted to analytics tools. Optional usage measurement runs only after explicit user consent.</p>
+                <p>When you submit our consultation inquiry form, BOKURA Accounting and Bookkeeping L.L.C collects your name, phone number, email address, UAE business structure, estimated monthly transaction volume, and inquiry message solely to evaluate and respond to your business request.</p>
+                <h2 className="text-lg font-display font-bold text-white">2. How Information Is Used & Protected</h2>
+                <p>We use inquiry details exclusively to communicate regarding requested accounting, bookkeeping, VAT filing, Corporate Tax, financial reporting, or WPS payroll services. We do not sell, rent, or distribute contact details to unrelated third parties, and handle business records in line with UAE personal data protection principles.</p>
+                <h2 className="text-lg font-display font-bold text-white">3. Analytics & Consent Controls</h2>
+                <p>Personal names, email addresses, telephone numbers, and free-text inquiry messages are never transmitted to analytics tools. Optional usage measurement runs only after explicit visitor consent.</p>
+                <h2 className="text-lg font-display font-bold text-white">4. Retention & Contact Requests</h2>
+                <p>Inquiry records are retained only as long as necessary to respond to your consultation or maintain active client correspondence. To update or remove contact records, reach us via the official channels listed on our Contact page.</p>
               </>
             )}
           </section>
@@ -357,16 +373,20 @@ export function TermsPage() {
             {lang === "ar" ? (
               <>
                 <h2 className="text-lg font-display font-bold text-white">1. طبيعة المعلومات المنشورة</h2>
-                <p>الأدلة والقوائم وحاسبة ضريبة القيمة المضافة على هذا الموقع مخصصة للتثقيف العام ولا تُنشئ علاقة تعاقدية أو استشارة ضريبية مخصصة.</p>
-                <h2 className="text-lg font-display font-bold text-white">2. نطاق التعاقد الفعلي</h2>
-                <p>تُقدَّم خدمات المحاسبة ومسك الدفاتر وإعداد الملفات الضريبية بموجب اتفاقية خدمة مكتوبة تحدد النطاق والمسؤوليات والمستندات المطلوبة.</p>
+                <p>الأدلة والقوائم وحاسبة ضريبة القيمة المضافة وضريبة الشركات على هذا الموقع مخصصة للتثقيف العام حول الأطر التنظيمية في دولة الإمارات، ولا تُنشئ علاقة تعاقدية أو استشارة ضريبية أو قانونية مخصصة.</p>
+                <h2 className="text-lg font-display font-bold text-white">2. نطاق التعاقد الفعلي والتدقيق القانوني</h2>
+                <p>تُقدَّم خدمات المحاسبة ومسك الدفاتر وإعداد الملفات الضريبية من قبل بوكورا للمحاسبة ومسك الدفاتر ذ.م.م بموجب اتفاقية خدمة مكتوبة تحدد النطاق والمواعيد والمستندات المطلوبة من العميل. وعند اشتراط تقرير تدقيق حسابات قانوني، يتم ذلك عبر مدقق حسابات خارجي مرخص ومستقل.</p>
+                <h2 className="text-lg font-display font-bold text-white">3. دقة المستندات والمواعيد الضريبية</h2>
+                <p>تعتمد سلامة الإقرارات والتقارير المالية على اكتمال وصحة الفواتير وكشوف الحسابات التي يقدمها العميل ضمن الجدول الزمني المتفق عليه قبل المواعيد النهائية للهيئة الاتحادية للضرائب.</p>
               </>
             ) : (
               <>
                 <h2 className="text-lg font-display font-bold text-white">1. Informational Purpose & Disclaimer</h2>
-                <p>Educational guides, checklists, and calculators published on this website provide general business information regarding UAE accounting and tax workflows. They do not constitute personalized tax, legal, or statutory audit advice, and browsing this website does not create a client engagement.</p>
-                <h2 className="text-lg font-display font-bold text-white">2. Engagement Scope</h2>
-                <p>All accounting, bookkeeping, tax preparation, and payroll services provided by BOKURA Accounting and Bookkeeping L.L.C are governed by a signed engagement letter specifying scope, deliverables, and client documentation responsibilities.</p>
+                <p>Educational guides, checklists, and interactive VAT or Corporate Tax estimators published on this website provide general business information regarding UAE accounting and tax workflows. They do not constitute personalized tax, legal, or statutory audit advice, and browsing this website does not create a client relationship.</p>
+                <h2 className="text-lg font-display font-bold text-white">2. Written Engagement Scope & Statutory Audits</h2>
+                <p>All accounting, bookkeeping, tax preparation, and payroll services delivered by BOKURA Accounting and Bookkeeping L.L.C are governed by a signed engagement letter specifying scope, fee structure, deliverables, and reporting cadence. Where statutory audit sign-off is required by law, a bank, or a free zone authority, an independent licensed statutory auditor must perform the audit.</p>
+                <h2 className="text-lg font-display font-bold text-white">3. Client Records & Regulatory Deadlines</h2>
+                <p>Timely VAT, Corporate Tax, and WPS payroll preparation depends on clients providing complete, authentic source invoices, bank statements, and payroll approvals ahead of statutory Federal Tax Authority (FTA) and MoHRE submission windows.</p>
               </>
             )}
           </section>

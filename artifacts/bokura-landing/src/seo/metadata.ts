@@ -154,9 +154,14 @@ export function applyClientMetadata(meta: PageMetadata): void {
 
   setMeta('meta[name="description"]', "name", "description", meta.description);
   setMeta('meta[name="robots"]', "name", "robots", meta.robots);
+  setMeta('meta[property="og:type"]', "property", "og:type", meta.og.type);
   setMeta('meta[property="og:title"]', "property", "og:title", meta.og.title);
   setMeta('meta[property="og:description"]', "property", "og:description", meta.og.description);
   setMeta('meta[property="og:url"]', "property", "og:url", meta.og.url);
+  setMeta('meta[property="og:locale"]', "property", "og:locale", meta.og.locale);
+  setMeta('meta[property="og:locale:alternate"]', "property", "og:locale:alternate", meta.og.alternateLocale);
+  setMeta('meta[name="twitter:title"]', "name", "twitter:title", meta.twitter.title);
+  setMeta('meta[name="twitter:description"]', "name", "twitter:description", meta.twitter.description);
 
   let canonical = document.head.querySelector('link[rel="canonical"]');
   if (!canonical) {
@@ -165,4 +170,15 @@ export function applyClientMetadata(meta: PageMetadata): void {
     document.head.appendChild(canonical);
   }
   canonical.setAttribute("href", meta.canonicalUrl);
+
+  for (const existing of document.head.querySelectorAll('link[rel="alternate"][hreflang]')) {
+    existing.remove();
+  }
+  for (const alt of meta.hreflangLinks) {
+    const link = document.createElement("link");
+    link.setAttribute("rel", "alternate");
+    link.setAttribute("hreflang", alt.hreflang);
+    link.setAttribute("href", alt.href);
+    document.head.appendChild(link);
+  }
 }

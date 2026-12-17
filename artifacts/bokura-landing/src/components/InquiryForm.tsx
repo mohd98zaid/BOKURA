@@ -153,7 +153,11 @@ export function InquiryForm({
         return;
       }
 
-      if (response.status === 503 || payload.code === "DELIVERY_NOT_CONFIGURED") {
+      if (
+        response.status === 503 ||
+        payload.code === "DELIVERY_NOT_CONFIGURED" ||
+        (response.status === 404 && !payload.code)
+      ) {
         setSubmitState({ status: "unconfigured" });
         return;
       }
@@ -167,7 +171,13 @@ export function InquiryForm({
             : "Unable to deliver your inquiry right now. Please verify your entries and try again."),
       });
     } catch {
-      setSubmitState({ status: "unconfigured" });
+      setSubmitState({
+        status: "error",
+        message:
+          lang === "ar"
+            ? "تعذر الاتصال بالخادم حالياً. يرجى المحاولة مرة أخرى أو التواصل عبر البريد الإلكتروني أو الهاتف أدناه."
+            : "Network connection error while reaching the inquiry server. Please retry or contact us directly below.",
+      });
     }
   };
 
@@ -334,9 +344,32 @@ export function InquiryForm({
       {submitState.status === "error" && (
         <div
           role="alert"
-          className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs sm:text-sm text-red-200"
+          className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs sm:text-sm text-red-200 space-y-2"
         >
-          {submitState.message}
+          <p>{submitState.message}</p>
+          {(business.contact.email || business.contact.phone) && (
+            <div className="flex flex-wrap gap-3 text-xs pt-0.5">
+              {business.contact.email && (
+                <a
+                  href={`mailto:${business.contact.email}`}
+                  onClick={() => trackAnalyticsEvent("email_click", { lang, page_path: sourcePath })}
+                  className="underline text-primary"
+                >
+                  {business.contact.email}
+                </a>
+              )}
+              {business.contact.phone && (
+                <a
+                  href={`tel:${business.contact.phone.replace(/\s+/g, "")}`}
+                  dir="ltr"
+                  onClick={() => trackAnalyticsEvent("phone_click", { lang, page_path: sourcePath })}
+                  className="underline text-primary inline-block tabular-nums"
+                >
+                  {business.contact.phone}
+                </a>
+              )}
+            </div>
+          )}
         </div>
       )}
 

@@ -24,7 +24,7 @@ export const corePagesCopy: Record<
     en: {
       metaTitle: "Accounting & Bookkeeping Services in Dubai, UAE | BOKURA",
       metaDescription:
-        "BOKURA Accounting and Bookkeeping L.L.C provides accounting, bookkeeping, VAT filing, corporate tax, WPS payroll, and financial reporting services in Deira, Dubai and across the UAE.",
+        "BOKURA provides accounting, bookkeeping, VAT filing, corporate tax, WPS payroll, and financial reporting in Deira, Dubai and across the UAE.",
       h1: "Outsource Your Accounting in Dubai. Focus on Growth.",
       subtitle:
         "BOKURA Accounting and Bookkeeping L.L.C supports UAE businesses with daily bookkeeping, VAT filing, corporate tax registration and returns, WPS payroll, and clear financial reporting.",
@@ -32,7 +32,7 @@ export const corePagesCopy: Record<
     ar: {
       metaTitle: "شركة محاسبة ومسك دفاتر في دبي، الإمارات | بوكورا",
       metaDescription:
-        "تقدم بوكورا للمحاسبة ومسك الدفاتر ذ.م.م خدمات المحاسبة، مسك الدفاتر، ضريبة القيمة المضافة، ضريبة الشركات، رواتب نظام حماية الأجور، والتقارير المالية في ديرة، دبي والإمارات.",
+        "بوكورا للمحاسبة ومسك الدفاتر في ديرة، دبي: خدمات المحاسبة، ضريبة القيمة المضافة، ضريبة الشركات، رواتب حماية الأجور والتقارير المالية بالإمارات.",
       h1: "أوكِل محاسبة شركتك في دبي. وركّز على النمو.",
       subtitle:
         "تقدم بوكورا للمحاسبة ومسك الدفاتر ذ.م.م خدمات مسك الدفاتر، وإقرارات ضريبة القيمة المضافة، وضريبة الشركات، ودعم الرواتب والتقارير المالية في دبي والإمارات.",
@@ -42,7 +42,7 @@ export const corePagesCopy: Record<
     en: {
       metaTitle: "Accounting, Tax & Payroll Services in Dubai | BOKURA",
       metaDescription:
-        "Explore BOKURA's accounting, bookkeeping, UAE VAT filing, Corporate Tax registration & filing, financial reporting, WPS payroll, and inventory services in Dubai.",
+        "Explore BOKURA's accounting, bookkeeping, VAT filing, Corporate Tax, financial reporting, WPS payroll, and inventory services in Dubai, UAE.",
       h1: "Accounting, Tax & Financial Services in Dubai, UAE",
       subtitle:
         "Dedicated service lines designed around UAE compliance calendars and clear monthly reporting for mainland LLCs and free zone companies.",
@@ -60,7 +60,7 @@ export const corePagesCopy: Record<
     en: {
       metaTitle: "Industries We Serve in Dubai & UAE | BOKURA Accounting",
       metaDescription:
-        "Industry-tailored bookkeeping, VAT, Corporate Tax, and payroll workflows for UAE small businesses, startups, free zone companies, mainland LLCs, retail, ecommerce, and trading firms.",
+        "Bookkeeping, VAT, Corporate Tax, and WPS payroll workflows for UAE small businesses, startups, mainland LLCs, free zones, retail, and ecommerce.",
       h1: "UAE Industries & Business Structures We Support",
       subtitle:
         "Accounting workflows adapted to the operational realities of mainland LLCs, free zones, retail POS, ecommerce marketplaces, and general trading companies.",

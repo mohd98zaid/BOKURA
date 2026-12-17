@@ -10,7 +10,7 @@ export const ALL_LOCATIONS: LocationDefinition[] = [
         name: "Deira, Dubai",
         metaTitle: "Accounting & Bookkeeping in Deira, Dubai | BOKURA",
         metaDescription:
-          "BOKURA Accounting and Bookkeeping L.L.C is based in Deira, Dubai—serving Dubai mainland LLCs and free zone companies in person and businesses across all UAE Emirates remotely.",
+          "BOKURA Accounting in Deira, Dubai serves mainland LLCs and free zone companies in person, plus all UAE Emirates remotely via cloud bookkeeping.",
         h1: "Accounting & Bookkeeping Services in Deira, Dubai",
         directAnswerQuestion: "Where is BOKURA Accounting located and which areas do you serve?",
         directAnswer:

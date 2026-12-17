@@ -388,6 +388,11 @@ test("Static SSG server returns HTTP 200 with full raw HTML for EN/AR routes and
     assert.ok(arHtml.includes('<html lang="ar-AE" dir="rtl"'));
     assert.ok(arHtml.includes("ضريبة القيمة المضافة"));
 
+    const calcRes = await fetch(`${baseUrl}/resources/uae-vat-calculator/`);
+    assert.equal(calcRes.status, 200);
+    const calcHtml = await calcRes.text();
+    assert.ok(calcHtml.includes('"@type":"WebApplication"'));
+
     const missingEn = await fetch(`${baseUrl}/does-not-exist-anywhere/`);
     assert.equal(missingEn.status, 404);
     const missingHtml = await missingEn.text();

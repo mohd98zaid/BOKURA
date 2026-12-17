@@ -497,7 +497,7 @@ export const ALL_RESOURCES: ResourceDefinition[] = [
         title: "UAE VAT & Tax Threshold Calculator (Standard 5%, Exempt & 375k Rules)",
         shortSummary:
           "Calculate 5% standard VAT, 0% zero-rated, Exempt, Out-of-Scope, Reverse Charge (RCM), fixed pre-tax discounts, and UAE 375k VAT & Corporate Tax thresholds.",
-        metaTitle: "UAE VAT & Exempt Supply Calculator (FTA Rules & 375k Thresholds) | BOKURA",
+        metaTitle: "UAE VAT & Corporate Tax Calculator (FTA Rules) | BOKURA",
         metaDescription:
           "Calculate UAE 5% VAT, Exempt, Zero-Rated, Out-of-Scope, Reverse Charge (RCM), fixed discounts, AED 187.5k/375k registration thresholds, and 0%/9% Corporate Tax.",
         categoryLabel: "Interactive Tool",
