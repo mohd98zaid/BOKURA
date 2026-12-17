@@ -9,7 +9,12 @@ import {
   calculateUaeVatExtended,
   calculateUaeCorporateTax,
 } from "../../artifacts/bokura-landing/src/lib/vatCalculator.ts";
-import { validateSiteUrl, normalizeRoutePath, getSiteConfig } from "../../artifacts/bokura-landing/src/config/site.ts";
+import {
+  validateSiteUrl,
+  normalizeRoutePath,
+  getSiteConfig,
+  syncPublicViteEnv,
+} from "../../artifacts/bokura-landing/src/config/site.ts";
 import { getPublishedRoutes, findRouteByPath, getAlternatePath } from "../../artifacts/bokura-landing/src/seo/routes.ts";
 import { buildHreflangLinks } from "../../artifacts/bokura-landing/src/seo/hreflang.ts";
 import app, { createApp } from "../../artifacts/api-server/src/app.ts";
@@ -170,6 +175,57 @@ test("getSiteConfig handles Vercel preview and production system env vars automa
     assert.equal(customDomainProd.isIndexable, true);
   } finally {
     for (const [k, v] of Object.entries(saved)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  }
+});
+
+test("browser hydration and Vite public env forwarding preserve production indexability", () => {
+  const savedEnv = {
+    SITE_URL: process.env.SITE_URL,
+    VITE_SITE_URL: process.env.VITE_SITE_URL,
+    GA4_MEASUREMENT_ID: process.env.GA4_MEASUREMENT_ID,
+    VITE_GA4_MEASUREMENT_ID: process.env.VITE_GA4_MEASUREMENT_ID,
+    VERCEL: process.env.VERCEL,
+    VERCEL_ENV: process.env.VERCEL_ENV,
+    VERCEL_PROJECT_PRODUCTION_URL: process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  };
+  const prevWindow = globalThis.window;
+
+  try {
+    for (const key of Object.keys(savedEnv)) {
+      delete process.env[key];
+    }
+
+    // 1. Browser without VITE_SITE_URL on custom domain stays indexable
+    globalThis.window = { location: { origin: "https://bokura.org", hostname: "bokura.org" } };
+    const customBrowserCfg = getSiteConfig();
+    assert.equal(customBrowserCfg.siteUrl, "https://bokura.org");
+    assert.equal(customBrowserCfg.isIndexable, true);
+
+    // 2. Browser on .vercel.app stays noindex
+    globalThis.window = { location: { origin: "https://bokura.vercel.app", hostname: "bokura.vercel.app" } };
+    const vercelBrowserCfg = getSiteConfig();
+    assert.equal(vercelBrowserCfg.isPreviewDeployment, true);
+    assert.equal(vercelBrowserCfg.isIndexable, false);
+
+    // 3. syncPublicViteEnv forwards explicit SITE_URL + analytics, and avoids locking to .vercel.app
+    delete process.env.VITE_SITE_URL;
+    process.env.VERCEL = "1";
+    process.env.VERCEL_ENV = "production";
+    process.env.VERCEL_PROJECT_PRODUCTION_URL = "bokura.vercel.app";
+    process.env.GA4_MEASUREMENT_ID = "G-TEST1234";
+    syncPublicViteEnv();
+    assert.equal(process.env.VITE_SITE_URL, undefined);
+    assert.equal(process.env.VITE_GA4_MEASUREMENT_ID, "G-TEST1234");
+
+    process.env.SITE_URL = "https://bokura.org";
+    syncPublicViteEnv();
+    assert.equal(process.env.VITE_SITE_URL, "https://bokura.org");
+  } finally {
+    globalThis.window = prevWindow;
+    for (const [k, v] of Object.entries(savedEnv)) {
       if (v === undefined) delete process.env[k];
       else process.env[k] = v;
     }

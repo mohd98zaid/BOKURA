@@ -32,6 +32,10 @@ const PREVIEW_HOST_PATTERNS = [
   /^0\.0\.0\.0$/,
 ];
 
+function isPreviewHostname(hostname: string): boolean {
+  return PREVIEW_HOST_PATTERNS.some((pattern) => pattern.test(hostname));
+}
+
 function readEnv(key: string): string | undefined {
   if (typeof process !== "undefined" && process.env) {
     const val = process.env[key];
@@ -43,6 +47,52 @@ function readEnv(key: string): string | undefined {
     if (val && val.trim().length > 0) return val.trim();
   }
   return undefined;
+}
+
+/**
+ * Forwards non-secret public configuration into `process.env.VITE_*` before Vite bundles
+ * client code so browser hydration preserves the exact same `SITE_URL`, indexability flags,
+ * and analytics IDs as server-side prerendering.
+ */
+export function syncPublicViteEnv(): void {
+  if (typeof process === "undefined" || !process.env) return;
+
+  const publicKeys = [
+    "SITE_URL",
+    "ALLOW_PREVIEW_BUILD",
+    "SITE_INDEXABLE",
+    "ALLOW_AI_TRAINING",
+    "GA4_MEASUREMENT_ID",
+    "CLARITY_PROJECT_ID",
+    "GOOGLE_SITE_VERIFICATION",
+    "BING_VERIFICATION",
+  ] as const;
+
+  for (const key of publicKeys) {
+    const val = process.env[key]?.trim();
+    if (val && !process.env[`VITE_${key}`]) {
+      process.env[`VITE_${key}`] = val;
+    }
+  }
+
+  if (
+    !process.env.VITE_SITE_URL &&
+    process.env.VERCEL === "1" &&
+    process.env.VERCEL_ENV === "production"
+  ) {
+    const prodHost = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+    if (prodHost) {
+      const normalized = prodHost.startsWith("http") ? prodHost : `https://${prodHost}`;
+      try {
+        const parsed = new URL(normalized);
+        if (!isPreviewHostname(parsed.hostname)) {
+          process.env.VITE_SITE_URL = parsed.origin;
+        }
+      } catch {
+        // Ignore malformed host
+      }
+    }
+  }
 }
 
 export function validateSiteUrl(rawUrl: string | undefined, options?: { allowPreview?: boolean; requireStrict?: boolean }): {
@@ -68,7 +118,7 @@ export function validateSiteUrl(rawUrl: string | undefined, options?: { allowPre
     throw new Error(`Invalid SITE_URL "${rawUrl}". Must be a valid HTTPS origin (e.g. https://bokura.example).`);
   }
 
-  const isPreviewHost = PREVIEW_HOST_PATTERNS.some((pattern) => pattern.test(parsed.hostname));
+  const isPreviewHost = isPreviewHostname(parsed.hostname);
 
   if (parsed.protocol !== "https:" && !isPreviewHost) {
     throw new Error(`Invalid SITE_URL protocol "${parsed.protocol}". Production canonical URLs must use https://.`);
@@ -101,6 +151,30 @@ export function getSiteConfig(options?: { requireStrictUrl?: boolean }): SiteCon
       rawSiteUrl = vercelHost.startsWith("http") ? vercelHost : `https://${vercelHost}`;
       const isVercelPreviewHost = /\.vercel\.app$/i.test(vercelHost);
       inferredVercelPreview = vercelEnv !== "production" || isVercelPreviewHost;
+    }
+  }
+
+  if (!rawSiteUrl && typeof window !== "undefined") {
+    const windowOrigin = window.location?.origin;
+    const isWindowPreview =
+      !windowOrigin || !windowOrigin.startsWith("http") || isPreviewHostname(window.location.hostname);
+
+    if (!isWindowPreview && typeof document !== "undefined") {
+      const canonicalHref = document.head?.querySelector('link[rel="canonical"]')?.getAttribute("href");
+      if (canonicalHref) {
+        try {
+          const canonicalUrl = new URL(canonicalHref);
+          if (!isPreviewHostname(canonicalUrl.hostname)) {
+            rawSiteUrl = canonicalUrl.origin;
+          }
+        } catch {
+          // Ignore malformed canonical tag and fall back to window.location.origin
+        }
+      }
+    }
+
+    if (!rawSiteUrl && windowOrigin && windowOrigin.startsWith("http")) {
+      rawSiteUrl = windowOrigin;
     }
   }
 
